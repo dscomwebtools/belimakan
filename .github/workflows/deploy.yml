@@ -1,55 +1,49 @@
-name: Deploy NOS
+name: CI/CD Deploy belimakan.id
 
 on:
   push:
-    branches:
-      - master
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  VPS_USER: ${{ secrets.VPS_SSH_USER }}
+  VPS_HOST: ${{ secrets.VPS_HOST }}
+  VPS_KEY: ${{ secrets.VPS_SSH_KEY }}
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Deploy to dscomputer.id
-        uses: appleboy/ssh-action@v0.1.10
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          port: 55055
-          key: ${{ secrets.SSH_KEY }}
-          script: |
-            echo "[Deploy] Fetch latest code..."
-            APP_DIR="/home/dscomputer.id/public_html"
-            cd $APP_DIR || exit
-            git fetch --all
-            git reset --hard origin/master
+      - name: Checkout
+        uses: actions/checkout@v4
 
-            echo "[Deploy] Install dependencies..."
-            composer install --no-dev --prefer-dist --no-interaction --no-ansi
-            npm ci
-            npm run build
+      - name: Install Composer
+        run: composer install --no-dev --optimize-autoloader --no-interaction
 
-            echo "[Deploy] Run migrations..."
-            php artisan migrate --force
+      - name: Install Node & Build
+        run: |
+          npm ci
+          npm run build
 
-            echo "[Deploy] Clear caches..."
-            php artisan optimize:clear
-
-            echo "[Deploy] Fix permissions..."
-            # Set owner storage & cache ke www-data
-            chown -R dscom6037:dscom6037 $APP_DIR/storage $APP_DIR/bootstrap/cache
-
-            # Folder = 755 (drwxr-xr-x)
-            find $APP_DIR/storage -type d -exec chmod 755 {} \;
-            find $APP_DIR/bootstrap/cache -type d -exec chmod 755 {} \;
-
-            # File = 644 (-rw-r--r--)
-            find $APP_DIR/storage -type f -exec chmod 644 {} \;
-            find $APP_DIR/bootstrap/cache -type f -exec chmod 644 {} \;
-
-            # Khusus laravel.log pastikan bisa ditulis
-            touch $APP_DIR/storage/logs/laravel.log
-            chown dscom6037:dscom6037 $APP_DIR/storage/logs/laravel.log
-            chmod 644 $APP_DIR/storage/logs/laravel.log
-
-            echo "[Deploy] Done ✅"
+      - name: Deploy to VPS (rsync + cache clear)
+        run: |
+          export DEPLOY_HOST="$VPS_HOST"
+          export DEPLOY_USER="$VPS_USER"
+          export DEPLOY_KEY="$VPS_KEY"
+          eval "$(ssh-agent -s)"
+          ssh-add - <<< "$DEPLOY_KEY"
+          rsync -avz --delete --exclude='node_modules' --exclude='.git' --exclude='storage' public/ "$DEPLOY_USER@$DEPLOY_HOST:/var/www/belimakan/public/"
+          rsync -avz --delete --exclude='node_modules' --exclude='.git' --exclude='storage' public/build/ "$DEPLOY_USER@$DEPLOY_HOST:/var/www/belimakan/public/build/"
+          ssh -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" << 'EOSSH'
+            cd /var/www/belimakan
+            php artisan config:clear 2>/dev/null
+            php artisan view:clear 2>/dev/null
+            php artisan optimize:clear 2>/dev/null
+            echo "✅ Deploy selesai"
+          EOSSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_SSH_USER }}
+          VPS_KEY: ${{ secrets.VPS_SSH_KEY }}
+        working-directory: /home/belimakan/belimakan
