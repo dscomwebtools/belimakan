@@ -19,7 +19,7 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
             echo "[Deploy] Fetch latest code..."
-            APP_DIR="/home/belimakan/belimakan"
+            APP_DIR="/var/www/belimakan"
             cd $APP_DIR || exit
             git fetch --all
             git reset --hard origin/main
