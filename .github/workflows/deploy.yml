@@ -36,16 +36,7 @@ jobs:
             php artisan optimize:clear
 
             echo "[Deploy] Fix permissions..."
-            chown -R dscom6037:dscom6037 $APP_DIR/storage $APP_DIR/bootstrap/cache
-
-            find $APP_DIR/storage -type d -exec chmod 755 {} \;
-            find $APP_DIR/bootstrap/cache -type d -exec chmod 755 {} \;
-
-            find $APP_DIR/storage -type f -exec chmod 644 {} \;
-            find $APP_DIR/bootstrap/cache -type f -exec chmod 644 {} \;
-
-            touch $APP_DIR/storage/logs/laravel.log
-            chown dscom6037:dscom6037 $APP_DIR/storage/logs/laravel.log
-            chmod 644 $APP_DIR/storage/logs/laravel.log
+            chmod -R 775 $APP_DIR/storage $APP_DIR/bootstrap/cache 2>/dev/null || true
+            chmod 664 $APP_DIR/storage/logs/laravel.log 2>/dev/null || true
 
             echo "[Deploy] Done ✅"
