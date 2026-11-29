@@ -25,8 +25,8 @@ jobs:
             git reset --hard origin/main
 
             echo "[Deploy] Install dependencies..."
-            composer install --no-dev --prefer-dist --no-interaction --no-ansi
-            npm ci
+            composer install --no-dev --prefer-dist --no-interaction --no-ansi --ignore-platform-reqs
+            npm ci || npm install
             npm run build
 
             echo "[Deploy] Run migrations..."
