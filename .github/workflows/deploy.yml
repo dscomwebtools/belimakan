@@ -7,39 +7,45 @@ on:
 
 jobs:
   deploy:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
 
     steps:
       - name: Deploy to belimakan.id
-        run: |
-          echo "[Deploy] Fetch latest code..."
-          APP_DIR="/belimakan/belimakan"
-          cd $APP_DIR || exit
-          git fetch --all
-          git reset --hard origin/main
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_SSH_USER }}
+          port: 22
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            echo "[Deploy] Fetch latest code..."
+            APP_DIR="/belimakan/belimakan"
+            cd $APP_DIR || exit
+            git fetch --all
+            git reset --hard origin/main
 
-          echo "[Deploy] Install dependencies..."
-          composer install --no-dev --prefer-dist --no-interaction --no-ansi
-          npm ci
-          npm run build
+            echo "[Deploy] Install dependencies..."
+            composer install --no-dev --prefer-dist --no-interaction --no-ansi
+            npm ci
+            npm run build
 
-          echo "[Deploy] Run migrations..."
-          php artisan migrate --force
+            echo "[Deploy] Run migrations..."
+            php artisan migrate --force
 
-          echo "[Deploy] Clear caches..."
-          php artisan optimize:clear
+            echo "[Deploy] Clear caches..."
+            php artisan optimize:clear
 
-          echo "[Deploy] Fix permissions..."
-          chown -R dscom6037:dscom6037 $APP_DIR/storage $APP_DIR/bootstrap/cache
+            echo "[Deploy] Fix permissions..."
+            chown -R dscom6037:dscom6037 $APP_DIR/storage $APP_DIR/bootstrap/cache
 
-          find $APP_DIR/storage -type d -exec chmod 755 {} \;
-          find $APP_DIR/bootstrap/cache -type d -exec chmod 755 {} \;
+            find $APP_DIR/storage -type d -exec chmod 755 {} \;
+            find $APP_DIR/bootstrap/cache -type d -exec chmod 755 {} \;
 
-          find $APP_DIR/storage -type f -exec chmod 644 {} \;
-          find $APP_DIR/bootstrap/cache -type f -exec chmod 644 {} \;
+            find $APP_DIR/storage -type f -exec chmod 644 {} \;
+            find $APP_DIR/bootstrap/cache -type f -exec chmod 644 {} \;
 
-          touch $APP_DIR/storage/logs/laravel.log
-          chown dscom6037:dscom6037 $APP_DIR/storage/logs/laravel.log
-          chmod 644 $APP_DIR/storage/logs/laravel.log
+            touch $APP_DIR/storage/logs/laravel.log
+            chown dscom6037:dscom6037 $APP_DIR/storage/logs/laravel.log
+            chmod 644 $APP_DIR/storage/logs/laravel.log
 
-          echo "[Deploy] Done ✅"
+            echo "[Deploy] Done ✅"
