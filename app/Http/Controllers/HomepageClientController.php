@@ -14,24 +14,31 @@ use Illuminate\View\View;
 
 class HomepageClientController extends Controller
 {
+    private function getSection(string $name, string $defaultTitle): Setting
+    {
+        $setting = Setting::firstWhere('section_name', $name);
+        if (!$setting) {
+            $setting = new Setting();
+            $setting->section_name = $name;
+            $setting->title = $defaultTitle;
+            $setting->description = '';
+            $setting->show_items = 10;
+            $setting->is_show = true;
+        }
+        return $setting;
+    }
+
     function index(): View
     {
         // SETTINGS
-        $hero = Setting::firstWhere('section_name', 'hero') ?? new Setting(['section_name' => 'hero', 'title' => 'Hero', 'description' => '', 'show_items' => 10, 'is_show' => true]);
-
-        $promo = Setting::firstWhere('section_name', 'promo') ?? new Setting(['section_name' => 'promo', 'title' => 'Promo', 'description' => '', 'show_items' => 10, 'is_show' => true]);
-
-        $auction = Setting::firstWhere('section_name', 'auction') ?? new Setting(['section_name' => 'auction', 'title' => 'Lelang', 'description' => '', 'show_items' => 10, 'is_show' => true]);
-
-        $product = Setting::firstWhere('section_name', 'product') ?? new Setting(['section_name' => 'product', 'title' => 'Produk', 'description' => '', 'show_items' => 10, 'is_show' => true]);
-
-        $testimonial = Setting::firstWhere('section_name', 'testimonial') ?? new Setting(['section_name' => 'testimonial', 'title' => 'Testimonial', 'description' => '', 'show_items' => 10, 'is_show' => true]);
-
-        $faq = Setting::firstWhere('section_name', 'faq') ?? new Setting(['section_name' => 'faq', 'title' => 'FAQ', 'description' => '', 'show_items' => 10, 'is_show' => true]);
-
-        $brand = Setting::firstWhere('section_name', 'brand') ?? new Setting(['section_name' => 'brand', 'title' => 'Brand', 'description' => '', 'show_items' => 10, 'is_show' => true]);
-
-        $link = Setting::firstWhere('section_name', 'link') ?? new Setting(['section_name' => 'link', 'title' => 'Link', 'description' => '', 'show_items' => 10, 'is_show' => true]);
+        $hero = $this->getSection('hero', 'Hero');
+        $promo = $this->getSection('promo', 'Promo');
+        $auction = $this->getSection('auction', 'Lelang');
+        $product = $this->getSection('product', 'Produk');
+        $testimonial = $this->getSection('testimonial', 'Testimonial');
+        $faq = $this->getSection('faq', 'FAQ');
+        $brand = $this->getSection('brand', 'Brand');
+        $link = $this->getSection('link', 'Link');
 
         return view('admin.homepage-client.index', compact(
             'hero',
