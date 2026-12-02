@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: deploy-nos
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -16,27 +20,55 @@ jobs:
           username: ${{ secrets.VPS_SSH_USER }}
           port: 55055
           key: ${{ secrets.VPS_SSH_KEY }}
+          script_stop: true
           script: |
             set -euo pipefail
 
-            echo "[Deploy] Fetch latest code..."
             APP_DIR="/var/www/belimakan"
+            DEPLOY_USER="$(id -un)"
+            DEPLOY_GROUP="$(id -gn)"
+
+            echo "[Deploy] Fetch latest code..."
             cd "$APP_DIR"
             git fetch origin main
 
             DEPLOY_TMP="$(mktemp -d)"
             trap 'rm -rf "$DEPLOY_TMP"' EXIT
             git archive origin/main | tar -x -C "$DEPLOY_TMP"
-            rsync -a --delete --exclude='/.env' --exclude='/.git/' --exclude='/node_modules/' \
-              --exclude='/public/build/' --exclude='/public/storage' --exclude='/storage/' --exclude='/vendor/' --exclude='/bootstrap/cache/' "$DEPLOY_TMP/" "$APP_DIR/"
+            rsync -a --delete \
+              --exclude='/.env' \
+              --exclude='/.git/' \
+              --exclude='/node_modules/' \
+              --exclude='/public/build/' \
+              --exclude='/public/storage' \
+              --exclude='/storage/' \
+              --exclude='/vendor/' \
+              --exclude='/bootstrap/cache/' \
+              "$DEPLOY_TMP/" "$APP_DIR/"
+
+            echo "[Deploy] Fix permissions (vendor, cache, storage)..."
+            mkdir -p vendor bootstrap/cache storage
+            for DIR in vendor bootstrap/cache storage; do
+              if find "$DIR" ! -user "$DEPLOY_USER" -print -quit | grep -q .; then
+                echo "[Deploy] Fixing ownership of $DIR..."
+                sudo -n chown -R "$DEPLOY_USER:$DEPLOY_GROUP" "$DIR" || {
+                  echo "[Deploy] ERROR: tidak bisa chown $DIR. Jalankan manual: sudo chown -R $DEPLOY_USER:$DEPLOY_GROUP $APP_DIR/$DIR"
+                  exit 1
+                }
+              fi
+            done
 
             echo "[Deploy] Install dependencies..."
-            composer install --no-dev --prefer-dist --no-interaction --no-ansi --ignore-platform-reqs
+            composer install --no-dev --prefer-dist --no-interaction --no-ansi \
+              --optimize-autoloader --ignore-platform-reqs
 
             echo "[Deploy] Run migrations..."
             php artisan migrate --force
 
-            echo "[Deploy] Clear caches..."
+            echo "[Deploy] Clear & rebuild caches..."
             php artisan optimize:clear
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
 
             echo "[Deploy] Done ✅"
