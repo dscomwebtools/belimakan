@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Testimonial;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class TestimonialSeeder extends Seeder
@@ -13,39 +12,38 @@ class TestimonialSeeder extends Seeder
      */
     public function run(): void
     {
-        Testimonial::create([
-            'name' => 'Ibu Ratna',
-            'img' => 'mocks/me.jpg',
-            'message' => 'Sayurnya bener-bener segar seperti baru dipetik dari kebun! Bayam dan kangkungnya hijau mulus tanpa ulat, packing rapi dan bersih.',
-            'show' => 1,
-        ]); 
+        $testimonials = [
+            'Ibu Ratna' => [
+                'img' => 'testimonials/ratna.svg',
+                'message' => 'Sayurnya segar seperti baru dipetik. Bayam dan kangkungnya bersih, dikemas rapi, dan langsung siap dimasak.',
+            ],
+            'Siti Rahma' => [
+                'img' => 'testimonials/siti.svg',
+                'message' => 'Pesan pagi, sayur sampai sebelum waktu masak. Belanja mingguan jadi lebih praktis dan kualitasnya selalu terjaga.',
+            ],
+            'Dina Melinda' => [
+                'img' => 'testimonials/dina.svg',
+                'message' => 'Pilihan sayurnya lengkap, termasuk hidroponik. Tidak perlu repot ke pasar dan bahan makanan keluarga tetap segar.',
+            ],
+            'Budi Santoso' => [
+                'img' => 'testimonials/budi.svg',
+                'message' => 'Brokoli, wortel, dan kentangnya berkualitas. Anak-anak jadi lebih semangat makan sayur di rumah.',
+            ],
+            'Chef Hendra' => [
+                'img' => 'testimonials/hendra.svg',
+                'message' => 'Sayurannya konsisten segar dan bersih, sangat membantu kebutuhan bahan baku dapur setiap hari.',
+            ],
+        ];
 
-        Testimonial::create([
-            'name' => 'Siti Rahma',
-            'img' => 'mocks/me.jpg',
-            'message' => 'Pengirimannya kilat banget, pesan pagi sebelum masak jam 8 sudah sampai di rumah. Masak jadi makin semangat karena sayurannya fresh.',
-            'show' => 1,
-        ]); 
-
-        Testimonial::create([
-            'name' => 'Dina Melinda',
-            'img' => 'mocks/me.jpg',
-            'message' => 'Sangat terbantu belanja sayur di BeliMakan. Gak perlu lagi subuh-subuh ke pasar becek, kualitas sayur hidroponik dan bumbu dapurnya super premium!',
-            'show' => 1,
-        ]); 
-
-        Testimonial::create([
-            'name' => 'Budi Santoso',
-            'img' => 'mocks/me.jpg',
-            'message' => 'Brokoli, wortel, dan kentangnya renyah dan manis. Anak-anak di rumah jadi suka makan sayur. Rekomendasi banget untuk keluarga sehat!',
-            'show' => 1,
-        ]); 
-        
-        Testimonial::create([
-            'name' => 'Chef Hendra',
-            'img' => 'mocks/me.jpg',
-            'message' => 'Kualitas sayur organik di BeliMakan konsisten dan higienis. Sangat cocok untuk kebutuhan bahan baku restoran sehat saya.',
-            'show' => 1,
-        ]); 
+        foreach ($testimonials as $name => $attributes) {
+            Testimonial::updateOrCreate(
+                ['name' => $name],
+                [
+                    'img' => $attributes['img'],
+                    'message' => $attributes['message'],
+                    'show' => true,
+                ]
+            );
+        }
     }
 }

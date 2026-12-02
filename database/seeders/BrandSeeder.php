@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Brand;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class BrandSeeder extends Seeder
@@ -13,58 +12,23 @@ class BrandSeeder extends Seeder
      */
     public function run(): void
     {
-        Brand::create([
-            'name' => 'Segar Farm Nusantara',
-            'logo' => '/mocks/brands/apple.webp',
-            'link' => '#'
-        ]);
-        
-        Brand::create([
-            'name' => 'Tani Makmur Organik',
-            'logo' => '/mocks/brands/asus.webp',
-            'link' => '#'
-        ]);
-        
-        Brand::create([
-            'name' => 'Kebun Hidroponik Lembang',
-            'logo' => '/mocks/brands/lg.webp',
-            'link' => '#'
-        ]);
-        
-        Brand::create([
-            'name' => 'Berastagi Fresh',
-            'logo' => '/mocks/brands/dell.webp',
-            'link' => '#'
-        ]);
-        
-        Brand::create([
-            'name' => 'Agro Lestari Malang',
-            'logo' => '/mocks/brands/samsung.webp',
-            'link' => '#'
-        ]);
-        
-        Brand::create([
-            'name' => 'Java Fresh Farm',
-            'logo' => '/mocks/brands/toshiba.webp',
-            'link' => '#'
-        ]);
-        
-        Brand::create([
-            'name' => 'Sayur Segar Alami',
-            'logo' => '/mocks/brands/xiaomi.webp',
-            'link' => '#'
-        ]); 
-        
-        Brand::create([
-            'name' => 'Bumi Organik Indonesia',
-            'logo' => '/mocks/brands/hp.webp',
-            'link' => '#'
-        ]);
-        
-        Brand::create([
-            'name' => 'Tani Bahagia',
-            'logo' => '/mocks/brands/sony.webp',
-            'link' => '#'
-        ]);
+        $brands = [
+            'Segar Farm Nusantara' => 'partner-logos/segar-farm-nusantara.svg',
+            'Tani Makmur Organik' => 'partner-logos/tani-makmur-organik.svg',
+            'Kebun Hidroponik Lembang' => 'partner-logos/kebun-hidroponik.svg',
+            'Berastagi Fresh' => 'partner-logos/berastagi-fresh.svg',
+            'Agro Lestari Malang' => 'partner-logos/agro-lestari.svg',
+            'Java Fresh Farm' => 'partner-logos/java-fresh-farm.svg',
+            'Sayur Segar Alami' => 'partner-logos/sayur-segar-alami.svg',
+            'Bumi Organik Indonesia' => 'partner-logos/bumi-organik.svg',
+            'Tani Bahagia' => 'partner-logos/tani-bahagia.svg',
+        ];
+
+        foreach ($brands as $name => $logo) {
+            Brand::updateOrCreate(
+                ['name' => $name],
+                ['logo' => $logo, 'link' => null]
+            );
+        }
     }
 }

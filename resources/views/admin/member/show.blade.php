@@ -7,10 +7,8 @@
             <div class="card w-80 bg-base-200 shadow-xl dark:text-base-content">
                 <figure class="px-10 pt-10 pb-2">
                     <div class="avatar">
-                        <div class="w-full rounded-full ring ring-primary ring-offset-base-100 ring-offset-2">
-                            <img src="{{ isset($data->img) ? Storage::url($data->img) : asset('assets/images/user_not_found.png') }}"
-                                alt="profile picture" />
-                        </div>
+                        <x-client.user-avatar :name="$data->fullname ?? ''" :image="$data->img"
+                            size="h-40 w-40" class="ring ring-primary ring-offset-2 ring-offset-base-100" />
                     </div>
                 </figure>
 

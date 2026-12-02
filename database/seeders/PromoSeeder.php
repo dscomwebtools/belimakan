@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Product;
 use App\Models\Promo;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class PromoSeeder extends Seeder
@@ -14,47 +13,23 @@ class PromoSeeder extends Seeder
      */
     public function run(): void
     {
-        $product5 = Product::where('slug', 'kentang-granola-dieng-1kg')->first();
-        $product6 = Product::where('slug', 'brokoli-hijau-segar-bebas-pestisida-500gr')->first();
-        $product7 = Product::where('slug', 'bawang-merah-brebes-pilihan-500gr')->first();
-        $product8 = Product::where('slug', 'cabai-rawit-merah-segar-pedas-250gr')->first();
-        $product9 = Product::where('slug', 'pakcoy-hidroponik-organik-250gr')->first();
-        $product10 = Product::where('slug', 'jamur-tiram-putih-segar-250gr')->first();
+        $this->call(ProductVariantSeeder::class);
 
-        Promo::create([
-            'product_id' => $product5->id,
-            'discount' => 15,
-            'active' => true,
-        ]);
+        $promos = [
+            'kentang-granola-dieng-1kg' => 15,
+            'brokoli-hijau-segar-bebas-pestisida-500gr' => 20,
+            'bawang-merah-brebes-pilihan-500gr' => 10,
+            'cabai-rawit-merah-segar-pedas-250gr' => 25,
+            'pakcoy-hidroponik-organik-250gr' => 30,
+            'jamur-tiram-putih-segar-250gr' => 15,
+        ];
 
-        Promo::create([
-            'product_id' => $product6->id,
-            'discount' => 20,
-            'active' => true,
-        ]);
-
-        Promo::create([
-            'product_id' => $product7->id,
-            'discount' => 10,
-            'active' => true,
-        ]);
-
-        Promo::create([
-            'product_id' => $product8->id,
-            'discount' => 25,
-            'active' => true,
-        ]);
-
-        Promo::create([
-            'product_id' => $product9->id,
-            'discount' => 30,
-            'active' => true,
-        ]);
-
-        Promo::create([
-            'product_id' => $product10->id,
-            'discount' => 15,
-            'active' => true,
-        ]);
+        foreach ($promos as $slug => $discount) {
+            $product = Product::where('slug', $slug)->firstOrFail();
+            $promo = Promo::firstOrNew(['product_id' => $product->id]);
+            $promo->discount = $discount;
+            $promo->active = true;
+            $promo->save();
+        }
     }
 }

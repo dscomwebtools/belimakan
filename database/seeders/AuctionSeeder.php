@@ -4,8 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Auction;
 use App\Models\Product;
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class AuctionSeeder extends Seeder
@@ -15,39 +13,39 @@ class AuctionSeeder extends Seeder
      */
     public function run(): void
     {
-        $product1 = Product::where('name', 'Bayam Hijau Segar (Ikat)')->first();
-        $product2 = Product::where('name', 'Kangkung Hidroponik Segar (Ikat)')->first();
-        $product3 = Product::where('name', 'Wortel Manis Berastagi Super (1 Kg)')->first();
+        $this->call(ProductVariantSeeder::class);
 
-        $member2 = User::firstWhere('username', 'member2');
-        
-        Auction::create([
-            'product_id' => $product1->id,
-            'active' => true,
-            'endtime' => now()->addDays(1),
-            'bid_start' => 25000,
-            'bid_increment' => 5000,
-            'rules' => 'Lelang paket panen bayam segar 10 ikat langsung dari kebun. Sayuran dipanen dan dikirim segera setelah lelang selesai.',
-        ]);
+        $auctions = [
+            'bayam-hijau-segar-ikat' => [
+                'days' => 1,
+                'bid_start' => 25000,
+                'bid_increment' => 5000,
+                'rules' => 'Paket panen bayam segar 10 ikat dari kebun mitra. Dipanen dan dikirim setelah lelang berakhir.',
+            ],
+            'kangkung-hidroponik-segar-ikat' => [
+                'days' => 2,
+                'bid_start' => 40000,
+                'bid_increment' => 5000,
+                'rules' => 'Keranjang kangkung hidroponik premium 5 kg, higienis dan siap diolah.',
+            ],
+            'wortel-manis-berastagi-super-1kg' => [
+                'days' => 3,
+                'bid_start' => 60000,
+                'bid_increment' => 10000,
+                'rules' => 'Peti wortel manis Berastagi grade super 10 kg dari panen pilihan.',
+            ],
+        ];
 
-        Auction::create([
-            'product_id' => $product2->id,
-            'active' => true,
-            'endtime' => now()->addDays(2),
-            'bid_start' => 40000,
-            'bid_increment' => 10000,
-            'rules' => 'Lelang keranjang panen kangkung hidroponik premium 5 kg. Higienis, bebas pestisida kimia.',
-            'winner' => $member2?->id,
-            'bid_winner' => 80000,
-        ]);
-        
-        Auction::create([
-            'product_id' => $product3->id,
-            'active' => true,
-            'endtime' => now()->addDays(3),
-            'bid_start' => 60000,
-            'bid_increment' => 10000,
-            'rules' => 'Lelang krat peti wortel manis Berastagi grade super 10 kg. Pemenang harap konfirmasi alamat pengiriman pada admin.',
-        ]);
+        foreach ($auctions as $slug => $attributes) {
+            $product = Product::where('slug', $slug)->firstOrFail();
+            $auction = Auction::where('product_id', $product->id)->first() ?? new Auction();
+            $auction->product_id = $product->id;
+            $auction->active = true;
+            $auction->endtime = now()->addDays($attributes['days']);
+            $auction->bid_start = $attributes['bid_start'];
+            $auction->bid_increment = $attributes['bid_increment'];
+            $auction->rules = $attributes['rules'];
+            $auction->save();
+        }
     }
 }

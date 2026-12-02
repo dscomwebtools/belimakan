@@ -80,14 +80,14 @@
     @if (!empty($hero['data']) && $hero['data']->is_show)
         <div class="hero bg-base-200 mb-14">
             <div class="hero-content flex-col sm:flex-row-reverse lg:mx-10">
-                <div class="!w-60 sm:!w-80 swiper heroSwiper">
+                <div class="swiper heroSwiper !h-60 !w-60 overflow-hidden rounded-2xl sm:!h-80 sm:!w-80">
                     <div class="swiper-wrapper">
                         <!-- Slides -->
                         @foreach ($hero['product_pictures'] as $product)
                             @if ($product->product_pictures->isNotEmpty())
-                                <div class="swiper-slide">
+                                <div class="swiper-slide !h-full">
                                     <img src="{{ Storage::url($product->product_pictures->first()->path) }}"
-                                        class="w-full" alt="product images" />
+                                        class="h-full w-full object-cover" alt="{{ $product->name }}" />
                                 </div>
                             @endif
                         @endforeach
@@ -108,99 +108,111 @@
 
     {{-- PROMO --}}
     @if (!empty($promo['data']) && $promo['data']->is_show)
-        <div class="promo mb-14">
-            <h2 class="text-center text-xl sm:text-2xl lg:text-3xl uppercase font-bold tracking-wider">
-                {{ $promo['data']->title }} <i class="fa fa-tags text-red-500 text-2xl pb-1"></i>
-            </h2>
-            <p class="text-center pt-2 text-sm md:text-base">{{ $promo['data']->description }}</p>
-            <div class="swiper promoSwiper w-full pt-5">
-                <div class="w-full text-center mt-2 mb-6">
-                    <a href="{{ route('client.promo') }}" class="btn btn-primary btn-sm tracking-wider">
-                        Lihat Semua
-                    </a>
+        <section class="promo mb-16 overflow-hidden rounded-[2rem] bg-gradient-to-br from-rose-50 via-white to-amber-50 px-4 py-10 shadow-sm sm:px-8">
+            <div class="mb-6 flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
+                <div>
+                    <h2 class="text-xl font-bold uppercase tracking-wider text-rose-900 sm:text-2xl lg:text-3xl">
+                        {{ $promo['data']->title }} <i class="fa fa-tags text-rose-500"></i>
+                    </h2>
+                    <p class="mt-2 max-w-2xl text-sm text-rose-950/70 md:text-base">
+                        {{ $promo['data']->description }}
+                    </p>
                 </div>
+                <a href="{{ route('client.promo') }}" class="btn btn-primary btn-sm shrink-0 tracking-wider">
+                    Lihat Semua Promo
+                </a>
+            </div>
+
+            <div class="swiper promoSwiper w-full py-4">
                 <div class="swiper-wrapper">
                     @foreach ($promo['items'] as $promo_item)
+                        @php
+                            $variant = $promo_item->product->product_variant->first();
+                            $discountedPrice = round($variant->price * (100 - $promo_item->discount) / 100);
+                        @endphp
                         <div class="swiper-slide">
-                            <x-client.logo-promo />
-                            <a href="{{ route('client.product', $promo_item->product->slug) }}">
-                                <div class="absolute left-0 bottom-16 flex items-center justify-center text-xl">
-                                    <div
-                                        class="inline-block px-[50px] py-2 pl-7 text-white font-bold font-sans shadow-md [clip-path:polygon(0_0,100%_0,85%_50%,100%_100%,0_100%)] [background:linear-gradient(to_top_right,#b30000_0%,#ff4c00_40%,#ffd700_100%)]">
-                                        <span class="block font-semibold drop-shadow-[1px_1px_3px_rgba(0,0,0,1)]">
-                                            {{-- @auth
-                                                @if (auth()->user()->hasVerifiedEmail()) --}}
-                                            <x-client.format-rp
-                                                value="{{ $promo_item->product->product_variant[0]->price }}" />
-                                            {{-- @else
-                                                    <a href="{{ route('verification.notice') }}"
-                                                        class="text-xl tracking-widest">
-                                                        VERIFIKASI EMAIL
-                                                    </a>
-                                                @endif
-                                            @endauth --}}
-                                            {{-- @guest
-                                                <a href="{{ route('login') }}" class="text-xl tracking-widest">LOGIN</a>
-                                            @endguest --}}
-                                        </span>
-                                    </div>
-                                </div>
-                                @if ($promo_item->product->product_pictures->isNotEmpty())
+                            <article class="relative h-full overflow-hidden rounded-3xl shadow-lg">
+                                <x-client.logo-promo />
+                                <a href="{{ route('client.product', $promo_item->product->slug) }}"
+                                    class="group block h-full">
                                     <img
-                                        src="{{ Storage::url($promo_item->product->product_pictures->first()->path) }}" />
-                                @endif
-                            </a>
+                                        src="{{ $promo_item->product->product_pictures->isNotEmpty()
+                                            ? Storage::url($promo_item->product->product_pictures->first()->path)
+                                            : asset('assets/images/image-not-found.webp') }}"
+                                        alt="{{ $promo_item->product->name }}"
+                                        class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent p-5 pt-20 text-white">
+                                        <h3 class="line-clamp-2 text-lg font-bold drop-shadow">
+                                            {{ $promo_item->product->name }}
+                                        </h3>
+                                        <div class="mt-2 flex flex-wrap items-baseline gap-2">
+                                            <span class="text-xl font-extrabold text-amber-300">
+                                                <x-client.format-rp :value="$discountedPrice" />
+                                            </span>
+                                            <span class="text-sm text-white/70 line-through">
+                                                <x-client.format-rp :value="$variant->price" />
+                                            </span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </article>
                         </div>
                     @endforeach
                 </div>
                 <div class="swiper-pagination"></div>
             </div>
-        </div>
+        </section>
     @endif
 
     {{-- LELANG --}}
     @if (!empty($auction['data']) && $auction['data']->is_show)
-        <div class="lelang mb-14 bg-base-300 pt-10 pb-12">
-            <div class="flex flex-col lg:flex-row items-center">
-                <div class="swiper lelangSwiper mb-10 lg:mb-0 !w-60 !h-60">
-                    <div class="swiper-wrapper lg:mx-24">
+        <section class="lelang mb-16 overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-800 px-5 py-10 text-white shadow-lg sm:px-10">
+            <div class="flex flex-col items-center gap-8 lg:flex-row">
+                <div class="swiper lelangSwiper !h-72 !w-72 shrink-0 sm:!h-80 sm:!w-80">
+                    <div class="swiper-wrapper">
                         @foreach ($auction['items'] as $auction_item)
-                            <div class="swiper-slide [&>img]:h-full [&>img]:w-full">
-                                <x-client.countdown :endtime="$auction_item->endtime" />
-                                <a href="{{ route('client.product', $auction_item->product->slug) }}">
-                                    <div class="absolute left-0 bottom-16 flex items-center justify-center text-xs">
-                                        <div
-                                            class="inline-block px-[50px] py-2 pl-7 text-white font-bold font-sans shadow-md [clip-path:polygon(0_0,100%_0,85%_50%,100%_100%,0_100%)] [background:linear-gradient(to_top_right,#b30000_0%,#ff4c00_40%,#ffd700_100%)]">
-                                            <span class="block font-semibold drop-shadow-[1px_1px_3px_rgba(0,0,0,1)]">
-                                                Mulai dari
-                                            </span>
-
-                                            <span class="block font-extrabold drop-shadow-[1px_1px_3px_rgba(0,0,0,1)]">
-                                                <x-client.format-rp value="{{ $auction_item->bid_start }}" />
+                            <div class="swiper-slide !h-full !w-full">
+                                <article class="relative h-full w-full overflow-hidden rounded-3xl shadow-2xl">
+                                    <x-client.countdown :endtime="$auction_item->endtime" />
+                                    <a href="{{ route('client.product', $auction_item->product->slug) }}"
+                                        class="block h-full w-full">
+                                        <img
+                                            src="{{ $auction_item->product->product_pictures->isNotEmpty()
+                                                ? Storage::url($auction_item->product->product_pictures->first()->path)
+                                                : asset('assets/images/image-not-found.webp') }}"
+                                            alt="{{ $auction_item->product->name }}"
+                                            class="h-full w-full object-cover" />
+                                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-5 pt-20">
+                                            <h3 class="text-lg font-bold drop-shadow">
+                                                {{ $auction_item->product->name }}
+                                            </h3>
+                                            <p class="mt-1 text-sm text-emerald-100">Penawaran mulai</p>
+                                            <span class="text-xl font-extrabold text-amber-300">
+                                                <x-client.format-rp :value="$auction_item->bid_start" />
                                             </span>
                                         </div>
-                                    </div>
-                                    @if ($auction_item->product->product_pictures->isNotEmpty())
-                                        <img
-                                            src="{{ Storage::url($auction_item->product->product_pictures->first()->path) }}" />
-                                    @endif
-                                </a>
+                                    </a>
+                                </article>
                             </div>
                         @endforeach
                     </div>
                 </div>
 
-                <div class="text-center flex-1 lg:ml-32 lg:mr-8">
-                    <h2 class="text-center mb-2 text-xl sm:text-2xl lg:text-3xl uppercase font-bold tracking-wider">
-                        {{ $auction['data']->title }} <i class="fa fa-hammer fa-flip-horizontal text-blue-500"></i>
+                <div class="flex-1 text-center lg:text-left">
+                    <p class="mb-3 text-sm font-bold uppercase tracking-[0.25em] text-emerald-200">Panen pilihan</p>
+                    <h2 class="text-xl font-bold uppercase tracking-wider sm:text-2xl lg:text-3xl">
+                        {{ $auction['data']->title }}
+                        <i class="fa fa-hammer fa-flip-horizontal ml-1 text-amber-300"></i>
                     </h2>
-                    <p class="py-4 text-sm md:text-base">
+                    <p class="mx-auto max-w-2xl py-4 text-sm text-emerald-50/90 md:text-base lg:mx-0">
                         {{ $auction['data']->description }}
                     </p>
-                    <a href="{{ route('client.lelang') }}" class="btn btn-primary tracking-wider">Lihat Semua</a>
+                    <a href="{{ route('client.lelang') }}" class="btn border-0 bg-amber-300 text-emerald-950 hover:bg-amber-200">
+                        Lihat Semua Lelang
+                    </a>
                 </div>
             </div>
-        </div>
+        </section>
     @endif
 
     {{-- PRODUCTS --}}
@@ -227,39 +239,40 @@
 
     {{-- TESTIMONIAL --}}
     @if (!empty($testimonial['data']) && $testimonial['data']->is_show)
-        <div class="testimonial mb-14 pt-10">
-            <h2 class="text-center text-xl sm:text-2xl lg:text-3xl uppercase font-bold tracking-wider">
-                {{ $testimonial['data']->title }}</h2>
-            <p class="text-center mt-2 text-sm md:text-base">{{ $testimonial['data']->description }}</p>
-            <div class="flex flex-col lg:flex-row items-center">
-                <div class="swiper testimonialSwiper mb-10 lg:mb-0 !w-3/4 !my-2">
-                    <div class="swiper-wrapper !my-10">
-                        @foreach ($testimonial['items'] as $testi)
-                            <div class="swiper-slide !bg-transparent">
-                                <div class="chat chat-start">
-                                    <div class="chat-image avatar">
-                                        <div class="w-10 rounded-full">
-                                            <img alt="profile photo"
-                                                src="{{ $testi->img
-                                                    ? Storage::url($testi->img)
-                                                    : ($testi->user?->img
-                                                        ? Storage::url($testi->user->img)
-                                                        : asset('assets/images/user_not_found.png')) }}" />
-                                        </div>
+        <section class="testimonial mb-16 rounded-[2rem] bg-base-200 px-4 py-10 sm:px-8">
+            <div class="mb-5 text-center">
+                <h2 class="text-xl font-bold uppercase tracking-wider sm:text-2xl lg:text-3xl">
+                    {{ $testimonial['data']->title }}
+                </h2>
+                <p class="mt-2 text-sm text-base-content/70 md:text-base">{{ $testimonial['data']->description }}</p>
+            </div>
+            <div class="swiper testimonialSwiper !w-full !py-6 sm:!w-11/12">
+                <div class="swiper-wrapper !items-stretch">
+                    @foreach ($testimonial['items'] as $testi)
+                        <div class="swiper-slide !h-auto !bg-transparent">
+                            <article class="h-full rounded-3xl border border-base-300 bg-base-100 p-6 shadow-sm">
+                                <div class="flex items-center gap-4">
+                                    <x-client.user-avatar :name="$testi->name" :image="$testi->img"
+                                        size="h-14 w-14" class="ring-4 ring-emerald-100" />
+                                    <div>
+                                        <h3 class="font-bold text-base-content">{{ $testi->name }}</h3>
+                                        <p class="text-xs text-base-content/60">Testimoni contoh</p>
                                     </div>
-                                    <div class="chat-header text-primary ml-2">
-                                        {{ $testi->name ?? $testi->user->name }}
-                                    </div>
-                                    <div class="chat-bubble bg-secondary text-secondary-content">
-                                        {{ $testi->message }}
+                                    <div class="ml-auto flex gap-0.5 text-amber-400" aria-label="Rating 5 dari 5">
+                                        @for ($star = 0; $star < 5; $star++)
+                                            <i class="fa fa-star text-xs"></i>
+                                        @endfor
                                     </div>
                                 </div>
-                            </div>
-                        @endforeach
-                    </div>
+                                <p class="mt-5 text-sm leading-7 text-base-content/80">
+                                    <i class="fa fa-quote-left mr-2 text-emerald-600"></i>{{ $testi->message }}
+                                </p>
+                            </article>
+                        </div>
+                    @endforeach
                 </div>
             </div>
-        </div>
+        </section>
     @endif
 
     {{-- FAQ --}}
@@ -284,22 +297,27 @@
 
     {{-- BRANDS --}}
     @if (!empty($brand['data']) && $brand['data']->is_show)
-        <div class="brands my-20">
-            <h2 class="text-center text-xl sm:text-2xl lg:text-3xl uppercase font-bold tracking-wider">
-                {{ $brand['data']->title }}</h2>
-            <p class="text-center mt-2 mb-8 text-sm md:text-base">{{ $brand['data']->description }}</p>
-            <div class="swiper brandsSwiper">
+        <section class="brands my-16">
+            <div class="mb-8 text-center">
+                <h2 class="text-xl font-bold uppercase tracking-wider sm:text-2xl lg:text-3xl">
+                    {{ $brand['data']->title }}
+                </h2>
+                <p class="mt-2 text-sm text-base-content/70 md:text-base">{{ $brand['data']->description }}</p>
+            </div>
+            <div class="swiper brandsSwiper px-1 pb-10">
                 <div class="swiper-wrapper">
                     @foreach ($brand['items'] as $brand_item)
-                        <div class="swiper-slide">
-                            <a>
-                                <img src="{{ Storage::url($brand_item->logo) }}" alt="logo {{ $brand_item->name }}">
-                            </a>
+                        <div class="swiper-slide !h-auto">
+                            <article class="flex h-full w-full flex-col items-center justify-center gap-3 rounded-2xl border border-base-300 bg-base-100 px-4 py-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                                <img src="{{ Storage::url($brand_item->logo) }}" alt="Logo {{ $brand_item->name }}"
+                                    class="h-16 w-16 object-contain" />
+                                <h3 class="text-center text-sm font-semibold text-base-content">{{ $brand_item->name }}</h3>
+                            </article>
                         </div>
                     @endforeach
                 </div>
                 <div class="swiper-pagination"></div>
             </div>
-        </div>
+        </section>
     @endif
 </x-client-layout>

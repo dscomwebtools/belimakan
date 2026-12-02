@@ -53,8 +53,9 @@
                             <td class="text-center">{{ ++$indexNumber }}</td>
                             <td>{{ $item->user->name ?? ($item->name ?? '-') }}</td>
                             <td>
-                                <img src="{{ $item->user?->img ? Storage::url($item->user->img) : ($item->img ? Storage::url($item->img) : asset('assets/images/image-not-found.webp')) }}"
-                                    alt="Logo {{ $item->user->name ?? ($item->name ?? 'No Name') }}" width="100" />
+                                <x-client.user-avatar
+                                    :name="$item->user?->name ?? $item->name ?? 'Pelanggan'"
+                                    :image="$item->user?->img ?: $item->img" size="h-24 w-24" />
                             </td>
 
                             <td>{{ $item->message }}</td>

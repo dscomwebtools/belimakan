@@ -24,7 +24,7 @@ class ClientController extends Controller
 {
     private function getSetting(string $sectionName, string $defaultTitle = '', string $defaultDescription = '', int $defaultShowItems = 10): Setting
     {
-        return Setting::where('section_name', $sectionName)->first() ?? new Setting([
+        return Setting::where('section_name', $sectionName)->latest('id')->first() ?? new Setting([
             'section_name' => $sectionName,
             'is_show' => true,
             'title' => $defaultTitle,
@@ -72,7 +72,10 @@ class ClientController extends Controller
                             'product_variant' => function ($query) {
                                 $query->where('active', 1)
                                     ->with(['product_detail.variant_value.variant']);
-                            }
+                            },
+                            'product_pictures' => function ($query) {
+                                $query->orderBy('position', 'asc');
+                            },
                         ]);
                     }
                 ])
@@ -99,7 +102,10 @@ class ClientController extends Controller
                             'product_variant' => function ($query) {
                                 $query->where('active', 1)
                                     ->with(['product_detail.variant_value.variant']);
-                            }
+                            },
+                            'product_pictures' => function ($query) {
+                                $query->orderBy('position', 'asc');
+                            },
                         ]);
                     }
                 ])

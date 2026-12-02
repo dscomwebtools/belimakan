@@ -14,7 +14,20 @@ class Product extends Model
 {
     use HasFactory, HasUuids;
 
-    protected $fillable = ['name', 'slug', 'stock', 'price', 'active'];
+    protected $fillable = [
+        'name',
+        'slug',
+        'description',
+        'brand_id',
+        'youtube',
+        'active',
+        'seo_title',
+        'seo_description',
+        'pre_order',
+        'pre_order_date',
+        'pre_order_message',
+        'call_to_buy',
+    ];
 
     public function product_variant(): HasMany
     {

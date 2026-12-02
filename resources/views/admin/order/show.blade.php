@@ -6,10 +6,9 @@
                 <figure class="px-10 pt-10 pb-2 flex flex-col gap-4">
                     <h2 class="font-bold">DATA MEMBER</h2>
                     <div class="avatar">
-                        <div class="w-full rounded-full ring ring-primary ring-offset-base-100 ring-offset-2">
-                            <img src="{{ isset($data->user->img) ? Storage::url($data->user->img) : asset('assets/images/user_not_found.png') }}"
-                                alt="profile picture" />
-                        </div>
+                        <x-client.user-avatar :name="$data->user?->fullname ?? $data->user?->name ?? ''"
+                            :image="$data->user?->img" size="h-40 w-40"
+                            class="ring ring-primary ring-offset-2 ring-offset-base-100" />
                     </div>
                 </figure>
                 <div class="card-body items-center text-center">
