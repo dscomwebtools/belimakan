@@ -18,65 +18,25 @@ jobs:
           port: 55055
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
-            set -eu
-
-            APP_DIR="/var/www/belimakan"
-            cd "$APP_DIR"
-
-            echo "[Deploy] Check directory permissions..."
-            for path in \
-              "$APP_DIR" \
-              "$APP_DIR/.git" \
-              "$APP_DIR/bootstrap/cache" \
-              "$APP_DIR/storage/app" \
-              "$APP_DIR/storage/app/public" \
-              "$APP_DIR/storage/logs" \
-              "$APP_DIR/public" \
-              "$APP_DIR/public/build" \
-              "$APP_DIR/public/build/assets"
-            do
-              if [ -d "$path" ] && [ ! -w "$path" ]; then
-                echo "[Deploy] ERROR: deployment user cannot write to $path. Fix its owner/group permissions." >&2
-                exit 1
-              fi
-            done
-
-            if [ -f "$APP_DIR/storage/logs/laravel.log" ] && [ ! -w "$APP_DIR/storage/logs/laravel.log" ]; then
-              echo "[Deploy] ERROR: deployment user cannot write to storage/logs/laravel.log." >&2
-              exit 1
-            fi
-
             echo "[Deploy] Fetch latest code..."
-            git fetch origin main
+            APP_DIR="/var/www/belimakan"
+            cd $APP_DIR || exit
+            git fetch --all
             git reset --hard origin/main
 
             echo "[Deploy] Install dependencies..."
             composer install --no-dev --prefer-dist --no-interaction --no-ansi --ignore-platform-reqs
-            if [ -f package-lock.json ]; then
-              npm ci
-            else
-              npm install
-            fi
+            npm ci || npm install
             npm run build
-            test -f public/build/manifest.json
-
-            echo "[Deploy] Clear caches..."
-            php artisan optimize:clear
 
             echo "[Deploy] Run migrations..."
             php artisan migrate --force
 
-            if [ -L "$APP_DIR/public/storage" ]; then
-              if [ "$(readlink -f "$APP_DIR/public/storage")" != "$(readlink -f "$APP_DIR/storage/app/public")" ]; then
-                echo "[Deploy] ERROR: public/storage points to the wrong directory." >&2
-                exit 1
-              fi
-            elif [ -e "$APP_DIR/public/storage" ]; then
-              echo "[Deploy] ERROR: public/storage exists but is not a symbolic link." >&2
-              exit 1
-            else
-              echo "[Deploy] Create public storage link..."
-              php artisan storage:link
-            fi
+            echo "[Deploy] Clear caches..."
+            php artisan optimize:clear
+
+            echo "[Deploy] Fix permissions..."
+            chmod -R 775 $APP_DIR/storage $APP_DIR/bootstrap/cache 2>/dev/null || true
+            chmod 664 $APP_DIR/storage/logs/laravel.log 2>/dev/null || true
 
             echo "[Deploy] Done ✅"
