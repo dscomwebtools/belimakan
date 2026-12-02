@@ -23,10 +23,24 @@ jobs:
             echo "[Deploy] Fetch latest code..."
             APP_DIR="/var/www/belimakan"
             cd "$APP_DIR"
-            git fetch --all
-            git reset --hard origin/main
+            git fetch origin main
+
+            DEPLOY_TMP="$(mktemp -d)"
+            trap 'rm -rf "$DEPLOY_TMP"' EXIT
+            git archive origin/main | tar -x -C "$DEPLOY_TMP"
+            rsync -a --delete \
+              --exclude='/.env' \
+              --exclude='/.git/' \
+              --exclude='/node_modules/' \
+              --exclude='/public/storage' \
+              --exclude='/storage/' \
+              --exclude='/vendor/' \
+              --exclude='/bootstrap/cache/' \
+              "$DEPLOY_TMP/" "$APP_DIR/"
+            git reset --mixed origin/main
 
             echo "[Deploy] Install dependencies..."
+            chmod -R 775 "$APP_DIR/bootstrap/cache"
             composer install --no-dev --prefer-dist --no-interaction --no-ansi --ignore-platform-reqs
             npm ci || npm install
             npm run build
@@ -38,6 +52,4 @@ jobs:
             php artisan optimize:clear
 
             echo "[Deploy] Fix permissions..."
-            chmod -R 775 "$APP_DIR/bootstrap/cache"
-
             echo "[Deploy] Done ✅"
