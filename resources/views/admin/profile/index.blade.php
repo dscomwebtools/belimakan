@@ -1,6 +1,12 @@
 <x-app-layout>
     <div class="sm:mx-6 lg:mx-8 bg-secondary text-secondary-content rounded overflow-x-auto"
         x-data="data()">
+        @php
+            $profileUser = auth()->user();
+            $profileName = $profileUser->fullname ?: ($profileUser->name ?? $profileUser->username ?? '');
+            $profileImageExists = filled($profileUser->img) && Storage::disk('public')->exists($profileUser->img);
+            $profileInitial = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(trim($profileName), 0, 1));
+        @endphp
         <div class="flex flex-col sm:flex-row items-center sm:items-start p-4 gap-8 sm:gap-2">
             {{-- alert --}}
             <div class="fixed z-10 text-sm w-32 left-1/2 -translate-x-1/2 bg-primary text-primary-content rounded p-2 font-bold  text-center"
@@ -19,11 +25,17 @@
             <div class="card w-80 bg-base-200 shadow-xl">
                 <figure class="px-10 pt-10 pb-2">
                     <div class="avatar">
-                        <div class="w-full rounded-full ring ring-primary ring-offset-base-100 ring-offset-2">
-                            <img src="{{ isset(auth()->user()->img) ? Storage::url(auth()->user()->img) : asset('assets/images/image-not-found.webp') }}"
-                                alt="profile picture" id='profile-photo' />
+                        <div class="relative h-48 w-48 overflow-hidden rounded-full ring ring-primary ring-offset-base-100 ring-offset-2">
+                            <span id="profile-photo-placeholder"
+                                class="{{ $profileImageExists ? 'hidden' : 'flex' }} absolute inset-0 items-center justify-center bg-emerald-100 text-6xl font-semibold text-emerald-800"
+                                role="img" aria-label="Foto profil {{ $profileName }}">
+                                {{ $profileInitial ?: '?' }}
+                            </span>
+                            <img @if ($profileImageExists) src="{{ Storage::url($profileUser->img) }}" @endif
+                                alt="Foto profil {{ $profileName }}" id="profile-photo"
+                                class="{{ $profileImageExists ? '' : 'hidden' }} absolute inset-0 h-full w-full object-cover" />
 
-                            <div class="absolute rounded-full bg-primary/80 opacity-0 hover:opacity-100 w-full h-full top-0 flex justify-center items-center cursor-pointer transition-opacity duration-700"
+                            <div class="absolute inset-0 flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-primary/80 opacity-0 transition-opacity duration-700 hover:opacity-100"
                                 @click="$refs.photoInput.click()">
                                 <div class="tooltip" data-tip="Ganti Foto">
                                     <i class="fa fa-pencil text-primary-content"></i>
@@ -442,8 +454,10 @@
                                     })
                                     .then(response => {
                                         if (response.data.imgPath) {
-                                            // Ganti sumber gambar dengan jalur baru
-                                            document.getElementById('profile-photo').src = response.data.imgPath;
+                                            const photo = document.getElementById('profile-photo');
+                                            photo.src = response.data.imgPath;
+                                            photo.classList.remove('hidden');
+                                            document.getElementById('profile-photo-placeholder').classList.add('hidden');
                                         }
 
                                         // Update the user image with the new one

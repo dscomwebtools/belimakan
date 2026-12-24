@@ -1,49 +1,74 @@
-name: CI/CD Deploy belimakan.id
+name: Deploy NOS
 
 on:
   push:
-    branches: [ main ]
-  pull_request:
-    branches: [ main ]
+    branches: [main]
 
-env:
-  VPS_USER: ${{ secrets.VPS_SSH_USER }}
-  VPS_HOST: ${{ secrets.VPS_HOST }}
-  VPS_KEY: ${{ secrets.VPS_SSH_KEY }}
+concurrency:
+  group: deploy-nos
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Deploy to belimakan.id
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_SSH_USER }}
+          port: 55055
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script_stop: true
+          script: |
+            set -euo pipefail
 
-      - name: Install Composer
-        run: composer install --no-dev --optimize-autoloader --no-interaction
+            APP_DIR="/var/www/belimakan"
+            DEPLOY_USER="$(id -un)"
+            DEPLOY_GROUP="$(id -gn)"
 
-      - name: Install Node & Build
-        run: |
-          npm ci
-          npm run build
+            echo "[Deploy] Fetch latest code..."
+            cd "$APP_DIR"
+            git fetch origin main
 
-      - name: Deploy to VPS (rsync + cache clear)
-        run: |
-          export DEPLOY_HOST="$VPS_HOST"
-          export DEPLOY_USER="$VPS_USER"
-          export DEPLOY_KEY="$VPS_KEY"
-          eval "$(ssh-agent -s)"
-          ssh-add - <<< "$DEPLOY_KEY"
-          rsync -avz --delete --exclude='node_modules' --exclude='.git' --exclude='storage' public/ "$DEPLOY_USER@$DEPLOY_HOST:/var/www/belimakan/public/"
-          rsync -avz --delete --exclude='node_modules' --exclude='.git' --exclude='storage' public/build/ "$DEPLOY_USER@$DEPLOY_HOST:/var/www/belimakan/public/build/"
-          ssh -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" << 'EOSSH'
-            cd /var/www/belimakan
-            php artisan config:clear 2>/dev/null
-            php artisan view:clear 2>/dev/null
-            php artisan optimize:clear 2>/dev/null
-            echo "✅ Deploy selesai"
-          EOSSH
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_SSH_USER }}
-          VPS_KEY: ${{ secrets.VPS_SSH_KEY }}
-        working-directory: /home/belimakan/belimakan
+            DEPLOY_TMP="$(mktemp -d)"
+            trap 'rm -rf "$DEPLOY_TMP"' EXIT
+            git archive origin/main | tar -x -C "$DEPLOY_TMP"
+            rsync -a --delete \
+              --exclude='/.env' \
+              --exclude='/.git/' \
+              --exclude='/node_modules/' \
+              --exclude='/public/build/' \
+              --exclude='/public/storage' \
+              --exclude='/storage/' \
+              --exclude='/vendor/' \
+              --exclude='/bootstrap/cache/' \
+              "$DEPLOY_TMP/" "$APP_DIR/"
+
+            echo "[Deploy] Fix permissions (vendor, cache, storage)..."
+            mkdir -p vendor bootstrap/cache storage
+            for DIR in vendor bootstrap/cache storage; do
+              if find "$DIR" ! -user "$DEPLOY_USER" -print -quit | grep -q .; then
+                echo "[Deploy] Fixing ownership of $DIR..."
+                sudo -n chown -R "$DEPLOY_USER:$DEPLOY_GROUP" "$DIR" || {
+                  echo "[Deploy] ERROR: tidak bisa chown $DIR. Jalankan manual: sudo chown -R $DEPLOY_USER:$DEPLOY_GROUP $APP_DIR/$DIR"
+                  exit 1
+                }
+              fi
+            done
+
+            echo "[Deploy] Install dependencies..."
+            composer install --no-dev --prefer-dist --no-interaction --no-ansi \
+              --optimize-autoloader --ignore-platform-reqs
+
+            echo "[Deploy] Run migrations..."
+            php artisan migrate --force
+
+            echo "[Deploy] Clear & rebuild caches..."
+            php artisan optimize:clear
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
+
+            echo "[Deploy] Done ✅"

@@ -23,9 +23,10 @@
         <a href="{{ route('client.product', $product['slug']) }}">
             @if ($product->product_pictures->isNotEmpty())
                 <img src="{{ Storage::url($product->product_pictures->first()->path) }}" alt="{{ $product->name }}"
-                    class="rounded-xl" />
+                    class="w-full aspect-square object-cover rounded-xl" />
             @else
-                <img src="/assets/images/image-not-found.webp" alt="{{ $product->name }}" class="rounded-xl" />
+                <img src="/assets/images/image-not-found.webp" alt="{{ $product->name }}"
+                    class="w-full aspect-square object-cover rounded-xl" />
             @endif
 
             {{-- Label Bulk Price --}}

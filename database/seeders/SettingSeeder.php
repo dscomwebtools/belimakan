@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Setting;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class SettingSeeder extends Seeder
@@ -13,60 +12,64 @@ class SettingSeeder extends Seeder
      */
     public function run(): void
     {
-        Setting::create([
-            'section_name' => 'hero',
-            'is_show' => true,
-            'title' => 'Barang Bergaransi !',
-            'description' => 'Kualitas tinggi dengan garansi seumur hidup Lorem ipsum dolor sit amet consectetur adipisicing elit. Repellendus alias est voluptate rerum dolorem ad culpa quos, voluptates itaque reiciendis maxime eum, odit deleniti in at ratione asperiores iste facere.',
-            'show_items' => 10
-        ]);
-        
-        Setting::create([
-            'section_name' => 'promo',
-            'is_show' => true,
-            'title' => 'PROMO RAMADHAN !!',
-            'description' => 'Jangan lewatkan promo ramadhan tahun ini !! Buruan cekidot',
-            'show_items' => 10
-        ]);
-        
-        Setting::create([
-            'section_name' => 'auction',
-            'is_show' => true,
-            'title' => 'DILELANG !!',
-            'description' => 'Segera checkout barang-barang yang kami lelang sebelum terlambat !! Lorem ipsum dolor, sit amet consectetur adipisicing elit. Debitis rerum, cumque quidem nam mollitia aperiam suscipit voluptatem fugit earum ipsa ducimus provident excepturi ullam ipsum unde ratione, dolore voluptates non?',
-            'show_items' => 10
-        ]);
-        
-        Setting::create([
-            'section_name' => 'product',
-            'is_show' => true,
-            'title' => 'PRODUK TERBARU !!',
-            'description' => 'Jangan ketinggalan, cek produk terbaru kami sekarang !!',
-            'show_items' => 10
-        ]);
-        
-        Setting::create([
-            'section_name' => 'testimonial',
-            'is_show' => true,
-            'title' => 'KATA PELANGGAN',
-            'description' => 'Testimoni dari pelanggan setia kami',
-            'show_items' => 10
-        ]);
-        
-        Setting::create([
-            'section_name' => 'faq',
-            'is_show' => true,
-            'title' => 'FAQ',
-            'description' => 'Sebelum bertanya baca ini dulu ya.',
-            'show_items' => 10
-        ]);
-        
-        Setting::create([
-            'section_name' => 'brand',
-            'is_show' => true,
-            'title' => 'BRAND TERBAIK KAMI',
-            'description' => 'Klik pada logo untuk mengunjungi official website masing-masing brand',
-            'show_items' => 10
-        ]);
+        $settings = [
+            'hero' => [
+                'is_show' => true,
+                'title' => 'Sayur segar, langsung dari kebun',
+                'description' => 'Belanja sayuran pilihan dari petani lokal. Dipanen segar, disortir dengan teliti, lalu diantar praktis sampai ke rumah.',
+                'show_items' => 10,
+            ],
+            'promo' => [
+                'is_show' => true,
+                'title' => 'Promo panen hari ini',
+                'description' => 'Nikmati harga spesial untuk sayur pilihan. Stok segar terbatas, pesan sebelum kehabisan.',
+                'show_items' => 6,
+            ],
+            'auction' => [
+                'is_show' => true,
+                'title' => 'Lelang hasil panen',
+                'description' => 'Tawar paket panen segar dari mitra tani dan dapatkan penawaran terbaik sebelum waktu lelang berakhir.',
+                'show_items' => 3,
+            ],
+            'product' => [
+                'is_show' => true,
+                'title' => 'Sayur pilihan terbaru',
+                'description' => 'Temukan sayuran hijau, sayur buah, umbi, jamur, dan bumbu dapur untuk menu sehat keluarga.',
+                'show_items' => 10,
+            ],
+            'testimonial' => [
+                'is_show' => true,
+                'title' => 'Cerita pelanggan',
+                'description' => 'Testimoni contoh untuk pratinjau tampilan; ganti dengan ulasan pelanggan asli sebelum publikasi.',
+                'show_items' => 5,
+            ],
+            'faq' => [
+                'is_show' => true,
+                'title' => 'Pertanyaan seputar sayur segar',
+                'description' => 'Informasi pemesanan, kesegaran produk, garansi, dan pengiriman.',
+                'show_items' => 10,
+            ],
+            'brand' => [
+                'is_show' => true,
+                'title' => 'Mitra petani lokal',
+                'description' => 'Logo dan nama contoh untuk pratinjau; sesuaikan dengan mitra resmi sebelum publikasi.',
+                'show_items' => 9,
+            ],
+            'link' => [
+                'is_show' => true,
+                'title' => 'BeliMakan.id',
+                'description' => 'Belanja sayur segar langsung dari petani lokal.',
+                'show_items' => 10,
+            ],
+        ];
+
+        foreach ($settings as $sectionName => $attributes) {
+            $setting = Setting::where('section_name', $sectionName)
+                ->orderByDesc('id')
+                ->first() ?? new Setting(['section_name' => $sectionName]);
+
+            $setting->fill($attributes);
+            $setting->save();
+        }
     }
 }

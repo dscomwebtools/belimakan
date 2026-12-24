@@ -66,10 +66,8 @@
                             <div
                                 class="chat {{ auth()->user() && $bid->user->id === auth()->user()->id ? 'chat-end' : 'chat-start' }}">
                                 <div class="chat-image avatar">
-                                    <div class="w-10 rounded-full">
-                                        <img alt="{{ 'Foto ' . $bid->user->name }}"
-                                            src="{{ Storage::url($bid->user->img) }}" />
-                                    </div>
+                                    <x-client.user-avatar :name="$bid->user->name" :image="$bid->user->img"
+                                        size="h-10 w-10" />
                                 </div>
                                 <div class="chat-header">
                                     {{ auth()->user() && $bid->user->id === auth()->user()->id ? 'Anda' : $bid->user->name }}
@@ -112,10 +110,8 @@
                             <div
                                 class="chat {{ auth()->user() && $comment->user->id === auth()->user()->id ? 'chat-end' : 'chat-start' }}">
                                 <div class="chat-image avatar">
-                                    <div class="w-10 rounded-full">
-                                        <img alt="{{ 'Foto ' . $comment->user->name }}"
-                                            src="{{ Storage::url($comment->user->img) }}" />
-                                    </div>
+                                    <x-client.user-avatar :name="$comment->user->name" :image="$comment->user->img"
+                                        size="h-10 w-10" />
                                 </div>
                                 <div class="chat-header">
                                     {{ auth()->user() && $comment->user->id === auth()->user()->id ? 'Anda' : $comment->user->name }}
@@ -190,10 +186,8 @@
                             <div
                                 class="chat {{ auth()->user() && $bid->user->id === auth()->user()->id ? 'chat-end' : 'chat-start' }}">
                                 <div class="chat-image avatar">
-                                    <div class="w-10 rounded-full">
-                                        <img alt="{{ 'Foto ' . $bid->user->name }}"
-                                            src="{{ Storage::url($bid->user->img) }}" />
-                                    </div>
+                                    <x-client.user-avatar :name="$bid->user->name" :image="$bid->user->img"
+                                        size="h-10 w-10" />
                                 </div>
                                 <div class="chat-header">
                                     {{ auth()->user() && $bid->user->id === auth()->user()->id ? 'Anda' : $bid->user->name }}
@@ -235,10 +229,8 @@
                             <div
                                 class="chat {{ auth()->user() && $comment->user->id === auth()->user()->id ? 'chat-end' : 'chat-start' }}">
                                 <div class="chat-image avatar">
-                                    <div class="w-10 rounded-full">
-                                        <img alt="{{ 'Foto ' . $comment->user->name }}"
-                                            src="{{ Storage::url($comment->user->img) }}" />
-                                    </div>
+                                    <x-client.user-avatar :name="$comment->user->name" :image="$comment->user->img"
+                                        size="h-10 w-10" />
                                 </div>
                                 <div class="chat-header">
                                     {{ auth()->user() && $comment->user->id === auth()->user()->id ? 'Anda' : $comment->user->name }}

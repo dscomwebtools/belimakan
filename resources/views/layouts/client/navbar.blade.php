@@ -99,16 +99,16 @@
         {{-- profile icon --}}
         <div class="dropdown dropdown-end {{ auth()->check() ? '' : 'lg:hidden' }}">
             <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
-                <div class="w-10 rounded-full">
-                    @auth
-                        <img alt="User profile photo"
-                            src="{{ auth()->user()->img ? Storage::url(auth()->user()->img) : asset('assets/images/user_not_found.png') }}" />
-                    @else
+                @auth
+                    <x-client.user-avatar :name="auth()->user()->name ?? auth()->user()->fullname ?? auth()->user()->username ?? ''"
+                        :image="auth()->user()->img" size="h-10 w-10" />
+                @else
+                    <div class="h-10 w-10 overflow-hidden rounded-full">
                         <div class="flex items-center justify-center h-full bg-gray-200">
                             <span class="fa fa-user text-gray-600 text-xl"></span>
                         </div>
-                    @endauth
-                </div>
+                    </div>
+                @endauth
             </div>
             <ul tabindex="0"
                 class="menu menu-sm dropdown-content mt-3 z-[1] py-4 px-4 shadow bg-base-100 rounded-box">

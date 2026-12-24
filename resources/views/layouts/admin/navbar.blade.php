@@ -14,7 +14,7 @@
     </div>
     <div class="flex-1">
         <a class="btn btn-ghost text-lg" href="{{ route('client.home') }}" target="_blank">
-            <span @class(['font-serif'])>DSComputer</span>
+            <span @class(['font-serif'])>BeliMakan</span>
             <i class="fa fa-external-link text-sm"></i>
         </a>
     </div>
@@ -28,10 +28,8 @@
         </button>
         <div class="dropdown dropdown-end">
             <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
-                <div class="w-10 rounded-full">
-                    <img alt="{{ auth()->user()->name . "'s Foto" }}"
-                        src="{{ isset(auth()->user()->img) ? Storage::url(auth()->user()->img) : asset('assets/images/image-not-found.webp') }}" />
-                </div>
+                <x-client.user-avatar :name="auth()->user()->name ?? auth()->user()->fullname ?? auth()->user()->username ?? ''"
+                    :image="auth()->user()->img" size="h-10 w-10" />
             </div>
             <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[9999] p-2 shadow bg-base-100 rounded-box">
                 {{-- <div class="mx-auto">

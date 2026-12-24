@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Testimonial;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class TestimonialSeeder extends Seeder
@@ -13,39 +12,38 @@ class TestimonialSeeder extends Seeder
      */
     public function run(): void
     {
-        Testimonial::create([
-            'name' => 'Arfan',
-            'img' => 'mocks/me.jpg',
-            'message' => 'ok mantap lorem ipsum test coba mantap ini',
-            'show' => 0,
-        ]); 
+        $testimonials = [
+            'Ibu Ratna' => [
+                'img' => 'testimonials/ratna.svg',
+                'message' => 'Sayurnya segar seperti baru dipetik. Bayam dan kangkungnya bersih, dikemas rapi, dan langsung siap dimasak.',
+            ],
+            'Siti Rahma' => [
+                'img' => 'testimonials/siti.svg',
+                'message' => 'Pesan pagi, sayur sampai sebelum waktu masak. Belanja mingguan jadi lebih praktis dan kualitasnya selalu terjaga.',
+            ],
+            'Dina Melinda' => [
+                'img' => 'testimonials/dina.svg',
+                'message' => 'Pilihan sayurnya lengkap, termasuk hidroponik. Tidak perlu repot ke pasar dan bahan makanan keluarga tetap segar.',
+            ],
+            'Budi Santoso' => [
+                'img' => 'testimonials/budi.svg',
+                'message' => 'Brokoli, wortel, dan kentangnya berkualitas. Anak-anak jadi lebih semangat makan sayur di rumah.',
+            ],
+            'Chef Hendra' => [
+                'img' => 'testimonials/hendra.svg',
+                'message' => 'Sayurannya konsisten segar dan bersih, sangat membantu kebutuhan bahan baku dapur setiap hari.',
+            ],
+        ];
 
-        Testimonial::create([
-            'name' => 'Fulan',
-            'img' => 'mocks/me.jpg',
-            'message' => 'ok mantap lorem ipsum test coba mantap ini beli disini banyak diskon',
-            'show' => 1,
-        ]); 
-
-        Testimonial::create([
-            'name' => 'Fulanah',
-            'img' => 'mocks/me.jpg',
-            'message' => 'ok mantap lorem ipsum test coba mantap ini harga murah barang ori guys',
-            'show' => 1,
-        ]); 
-
-        Testimonial::create([
-            'name' => 'Abdullah',
-            'img' => 'mocks/me.jpg',
-            'message' => 'ok mantap lorem ipsum test coba mantap ini harga murah barang ori guys keren pokonya',
-            'show' => 1,
-        ]); 
-        
-        Testimonial::create([
-            'name' => 'Abdurrahman',
-            'img' => 'mocks/me.jpg',
-            'message' => 'ok mantap lorem ipsum test coba mantap ini harga murah barang ori guys dijamin paling ok bergaransi',
-            'show' => 1,
-        ]); 
+        foreach ($testimonials as $name => $attributes) {
+            Testimonial::updateOrCreate(
+                ['name' => $name],
+                [
+                    'img' => $attributes['img'],
+                    'message' => $attributes['message'],
+                    'show' => true,
+                ]
+            );
+        }
     }
 }

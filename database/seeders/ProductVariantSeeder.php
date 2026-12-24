@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Product;
 use App\Models\ProductVariant;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ProductVariantSeeder extends Seeder
@@ -14,145 +13,58 @@ class ProductVariantSeeder extends Seeder
      */
     public function run(): void
     {
-        $product1 = Product::where('slug', 'Product-satu')->first();
-        $product2 = Product::where('slug', 'Product-dua')->first();
-        $product3 = Product::where('slug', 'Product-tiga')->first();
-        $product4 = Product::where('slug', 'Product-empat')->first();
-        $product5 = Product::where('slug', 'Product-lima')->first();
-        $product6 = Product::where('slug', 'Product-enam')->first();
-        $product7 = Product::where('slug', 'Product-tujuh')->first();
-        $product8 = Product::where('slug', 'Product-delapan')->first();
-        $product9 = Product::where('slug', 'Product-sembilan')->first();
-        $product10 = Product::where('slug', 'Product-sepuluh')->first();
-        
-        ProductVariant::create([
-            'product_id' => $product1->id,
-            'product_variant_name' => null,
-            'sku' => 'prosatuori',
-            'price' => 100000,
-            'stock' => 100,
-            'weight' => 500, //gram
-            'active' => true
-        ]);
+        $this->call(ProductSeeder::class);
 
-        ProductVariant::create([
-            'product_id' => $product2->id,
-            'product_variant_name' => 'variant 1',
-            'sku' => 'produav1',
-            'price' => 200000,
-            'stock' => 200,
-            'weight' => 500, //gram
-            'active' => true
-        ]);
-        
-        ProductVariant::create([
-            'product_id' => $product2->id,
-            'product_variant_name' => 'variant 2',
-            'sku' => 'produav2',
-            'price' => 210000,
-            'stock' => 200,
-            'weight' => 500, //gram
-            'active' => true
-        ]);
-        
-        ProductVariant::create([
-            'product_id' => $product2->id,
-            'product_variant_name' => 'variant 3',
-            'sku' => 'produav3',
-            'price' => 220000,
-            'stock' => 200,
-            'weight' => 500, //gram
-            'active' => true
-        ]);
+        $products = [
+            'bayam-hijau-segar-ikat' => [
+                ['name' => null, 'sku' => 'bayam-segar-ori', 'price' => 5000, 'stock' => 100, 'weight' => 250],
+            ],
+            'kangkung-hidroponik-segar-ikat' => [
+                ['name' => '500g Organik Super', 'sku' => 'kangkung-500g-org', 'price' => 9000, 'stock' => 100, 'weight' => 500],
+                ['name' => '1kg Organik Super', 'sku' => 'kangkung-1kg-org', 'price' => 16000, 'stock' => 100, 'weight' => 1000],
+                ['name' => '1kg Standar Segar', 'sku' => 'kangkung-1kg-std', 'price' => 13000, 'stock' => 100, 'weight' => 1000],
+                ['name' => '500g Standar Segar', 'sku' => 'kangkung-500g-std', 'price' => 7500, 'stock' => 100, 'weight' => 500],
+            ],
+            'wortel-manis-berastagi-super-1kg' => [
+                ['name' => null, 'sku' => 'wortel-berastagi-1kg', 'price' => 18000, 'stock' => 150, 'weight' => 1000],
+            ],
+            'tomat-merah-segar-pilihan-500gr' => [
+                ['name' => null, 'sku' => 'tomat-merah-500g', 'price' => 12000, 'stock' => 200, 'weight' => 500],
+            ],
+            'kentang-granola-dieng-1kg' => [
+                ['name' => null, 'sku' => 'kentang-dieng-1kg', 'price' => 22000, 'stock' => 150, 'weight' => 1000],
+            ],
+            'brokoli-hijau-segar-bebas-pestisida-500gr' => [
+                ['name' => null, 'sku' => 'brokoli-hijau-500g', 'price' => 16000, 'stock' => 100, 'weight' => 500],
+            ],
+            'bawang-merah-brebes-pilihan-500gr' => [
+                ['name' => null, 'sku' => 'bawang-merah-500g', 'price' => 26000, 'stock' => 180, 'weight' => 500],
+            ],
+            'cabai-rawit-merah-segar-pedas-250gr' => [
+                ['name' => null, 'sku' => 'cabai-rawit-250g', 'price' => 19000, 'stock' => 120, 'weight' => 250],
+            ],
+            'pakcoy-hidroponik-organik-250gr' => [
+                ['name' => null, 'sku' => 'pakcoy-hidro-250g', 'price' => 8000, 'stock' => 150, 'weight' => 250],
+            ],
+            'jamur-tiram-putih-segar-250gr' => [
+                ['name' => null, 'sku' => 'jamur-tiram-250g', 'price' => 10000, 'stock' => 140, 'weight' => 250],
+            ],
+        ];
 
-        ProductVariant::create([
-            'product_id' => $product2->id,
-            'product_variant_name' => 'variant 4',
-            'sku' => 'produav4',
-            'price' => 250000,
-            'stock' => 200,
-            'weight' => 500, //gram
-            'active' => true
-        ]);
-        
-        ProductVariant::create([
-            'product_id' => $product3->id,
-            'product_variant_name' => null,
-            'sku' => 'protigaori',
-            'price' => 300000,
-            'stock' => 300,
-            'weight' => 1000, //gram
-            'active' => true
-        ]);
-        
-        ProductVariant::create([
-            'product_id' => $product4->id,
-            'product_variant_name' => null,
-            'sku' => 'proempatori',
-            'price' => 400000,
-            'stock' => 400,
-            'weight' => 500, //gram
-            'active' => true
-        ]);
-        
-        ProductVariant::create([
-            'product_id' => $product5->id,
-            'product_variant_name' => null,
-            'sku' => 'prolimaori',
-            'price' => 500000,
-            'stock' => 500,
-            'weight' => 500, //gram
-            'active' => true
-        ]);
+        foreach ($products as $slug => $variants) {
+            $product = Product::where('slug', $slug)->firstOrFail();
 
-        ProductVariant::create([
-            'product_id' => $product6->id,
-            'product_variant_name' => null,
-            'sku' => 'proenamori',
-            'price' => 500000,
-            'stock' => 600,
-            'weight' => 500, //gram
-            'active' => true
-        ]);
-
-        ProductVariant::create([
-            'product_id' => $product7->id,
-            'product_variant_name' => null,
-            'sku' => 'protujuhori',
-            'price' => 500000,
-            'stock' => 700,
-            'weight' => 500, //gram
-            'active' => true
-        ]);
-
-        ProductVariant::create([
-            'product_id' => $product8->id,
-            'product_variant_name' => null,
-            'sku' => 'prodelapanori',
-            'price' => 500000,
-            'stock' => 500,
-            'weight' => 500, //gram
-            'active' => true
-        ]);
-
-        ProductVariant::create([
-            'product_id' => $product9->id,
-            'product_variant_name' => null,
-            'sku' => 'prosembilanori',
-            'price' => 500000,
-            'stock' => 500,
-            'weight' => 500, //gram
-            'active' => true
-        ]);
-
-        ProductVariant::create([
-            'product_id' => $product10->id,
-            'product_variant_name' => null,
-            'sku' => 'prosepuluhori',
-            'price' => 500000,
-            'stock' => 500,
-            'weight' => 500, //gram
-            'active' => true
-        ]);
+            foreach ($variants as $attributes) {
+                $variant = ProductVariant::firstOrNew(['sku' => $attributes['sku']]);
+                $variant->product_id = $product->id;
+                $variant->product_variant_name = $attributes['name'];
+                $variant->sku = $attributes['sku'];
+                $variant->price = $attributes['price'];
+                $variant->stock = $attributes['stock'];
+                $variant->weight = $attributes['weight'];
+                $variant->active = true;
+                $variant->save();
+            }
+        }
     }
 }

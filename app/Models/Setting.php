@@ -9,5 +9,5 @@ class Setting extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['is_show', 'title', 'description', 'show_items'];
+    protected $fillable = ['section_name', 'is_show', 'title', 'description', 'show_items'];
 }
