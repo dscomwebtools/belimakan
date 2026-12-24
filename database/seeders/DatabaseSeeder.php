@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             FeatureSeeder::class,
             SosmedSeeder::class,
             PageSeeder::class,
+            CategoryLabelSeeder::class,
             CategorySeeder::class,
             AddressSeeder::class,
             HomepageContentSeeder::class,
@@ -36,7 +37,6 @@ class DatabaseSeeder extends Seeder
             CartSeeder::class,
             // AreaSeeder::class, //tidak digunakan karena langsung ke endpoint biteship
             DeliveryStateSeeder::class,
-            CategoryLabelSeeder::class,
         ]);
     }
 }
