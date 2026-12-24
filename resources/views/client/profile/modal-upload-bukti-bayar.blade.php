@@ -10,7 +10,7 @@
                 <div>
                     <div class="font-semibold text-gray-800">Total Pembayaran</div>
                     <div class="font-mono text-gray-700 text-lg">
-                        Rp <span x-text="$store.cart.orderDetail.total.toLocaleString()"></span>
+                        Rp <span x-text="Number($store.cart.orderDetail.total ?? 0).toLocaleString('id-ID')"></span>
                     </div>
                 </div>
 
@@ -32,7 +32,7 @@
                         <div class="font-semibold text-gray-800">Ongkir</div>
                         <div class="font-mono text-gray-700 text-lg">
                             Rp <span
-                                x-text="$store.cart.orderDetail.shipping_method_manual_fee.toLocaleString()"></span>
+                                x-text="Number($store.cart.orderDetail.shipping_method_manual_fee ?? 0).toLocaleString('id-ID')"></span>
                         </div>
                     </div>
 
