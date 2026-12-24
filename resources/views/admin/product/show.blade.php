@@ -15,9 +15,11 @@
                             <div>Status : <strong>{{ $data->active ? 'Aktif' : 'Tidak Aktif' }}</strong></div>
                         @endif
                         <div>Diskon : <strong>{{ $data->promo->discount ?? 0 }} %</strong></div>
-                        <div>Panjang : <strong>{{ $data->dimention->length }} cm</strong></div>
-                        <div>Lebar : <strong>{{ $data->dimention->width }} cm</strong></div>
-                        <div>Tinggi : <strong>{{ $data->dimention->height }} cm</strong></div>
+                        @if ($data->dimention)
+                            <div>Panjang : <strong>{{ $data->dimention->length }} cm</strong></div>
+                            <div>Lebar : <strong>{{ $data->dimention->width }} cm</strong></div>
+                            <div>Tinggi : <strong>{{ $data->dimention->height }} cm</strong></div>
+                        @endif
                         <div>Deskripsi : <strong>{!! $data->description !!}</strong></div>
                         @if (count($data->product_variant) > 1)
                             <div class="overflow-auto"> Varian :
