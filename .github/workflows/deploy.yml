@@ -49,6 +49,9 @@ jobs:
               --exclude='/bootstrap/cache/' \
               "$DEPLOY_TMP/" "$APP_DIR/"
 
+            echo "[Deploy] Update Git HEAD..."
+            git reset --mixed origin/main
+
             echo "[Deploy] Ensure required directories exist..."
             mkdir -p vendor bootstrap/cache storage/logs \
               storage/framework/{sessions,views,cache}
