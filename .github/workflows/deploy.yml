@@ -39,6 +39,11 @@ jobs:
               --exclude='/.env' \
               --exclude='/.git/' \
               --exclude='/.github/' \
+              --include='/.editorconfig' \
+              --include='/.env.example' \
+              --include='/.gitattributes' \
+              --include='/.gitignore' \
+              --exclude='/.*' \
               --exclude='/logs/' \
               --exclude='/node_modules/' \
               --exclude='/public/build/' \
