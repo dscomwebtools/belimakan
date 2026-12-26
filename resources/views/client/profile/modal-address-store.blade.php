@@ -25,10 +25,25 @@
             <x-input-error :messages="$errors->address_store->get('address')" class="mt-2" />
         </div>
 
+        @php
+            $oldStoreArea = json_decode((string) old('area_data', ''), true);
+            $oldStoreAreaId = old('area_id');
+            $oldStoreAreaName = is_array($oldStoreArea) && ($oldStoreArea['id'] ?? null) === $oldStoreAreaId
+                ? ($oldStoreArea['name'] ?? $oldStoreAreaId)
+                : $oldStoreAreaId;
+        @endphp
+
         <div class="flex flex-col my-4">
             <x-input-label for="area_id" class="mb-2"
                 value="{{ __('Daerah (Kecamatan/Kota/Kabupaten/Provinsi)') }}" />
-            <select name="area_id" class="area_id" required></select>
+            <select name="area_id" class="area_id area-store" required>
+                @if ($oldStoreAreaId)
+                    <option value="{{ $oldStoreAreaId }}" selected>{{ $oldStoreAreaName }}</option>
+                @endif
+            </select>
+            <input type="hidden" name="area_data" value="{{ old('area_data') }}" />
+            <x-input-error :messages="$errors->address_store->get('area_id')" class="mt-2" />
+            <x-input-error :messages="$errors->address_store->get('area_data')" class="mt-2" />
         </div>
 
         <div class="mt-6">
@@ -51,13 +66,15 @@
             <div>
                 <x-input-label for="latitude_store" value="{{ __('Latitude') }}" />
                 <x-text-input name="latitude_store" id="latitude_store" type="text" class="mt-1 block w-full"
-                    placeholder="-6.200000" />
+                    placeholder="-6.200000" value="{{ old('latitude_store') }}" />
+                <x-input-error :messages="$errors->address_store->get('latitude_store')" class="mt-2" />
             </div>
 
             <div>
                 <x-input-label for="longitude_store" value="{{ __('Longitude') }}" />
                 <x-text-input name="longitude_store" id="longitude_store" type="text" class="mt-1 block w-full"
-                    placeholder="106.816666" />
+                    placeholder="106.816666" value="{{ old('longitude_store') }}" />
+                <x-input-error :messages="$errors->address_store->get('longitude_store')" class="mt-2" />
             </div>
         </div>
 
@@ -73,16 +90,18 @@
             <x-input-label for="recipient" value="{{ __('Penerima') }}" />
             <x-text-input id="recipient" name="recipient" type="text" class="mt-1 block w-full"
                 placeholder="{{ __('Fulan') }}" required value="{{ old('recipient') }}" />
+            <x-input-error :messages="$errors->address_store->get('recipient')" class="mt-2" />
         </div>
 
         <div class="mt-6">
             <x-input-label for="hp" value="{{ __('HP') }}" />
-            <x-text-input id="hp" name="hp" type="number" class="mt-1 block w-full"
+            <x-text-input id="hp" name="hp" type="text" class="mt-1 block w-full"
                 placeholder="{{ __('081xxx') }}" required value="{{ old('hp') }}" />
+            <x-input-error :messages="$errors->address_store->get('hp')" class="mt-2" />
         </div>
 
         <div class="mt-6 flex gap-2 items-center">
-            <input type="checkbox" name="isMain" id="isMain" value="1" />
+            <input type="checkbox" name="isMain" id="isMain" value="1" {{ old('isMain') ? 'checked' : '' }} />
             <label for="isMain">{{ __('Utama') }}</label>
         </div>
 

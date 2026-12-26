@@ -778,11 +778,12 @@
                 }
 
                 $('.area_id').select2({
+                    width: '100%',
                     ajax: {
                         url: '{{ route('get-areas-single') }}',
                         data: function(params) {
                             var query = {
-                                input: params.term,
+                                input: params.term || '',
                             }
 
                             // Query parameters will be ?input=[term]
@@ -790,10 +791,11 @@
                         },
                         processResults: function(data) {
                             return {
-                                results: $.map(data.areas, function(item) {
+                                results: $.map(data?.areas || [], function(item) {
                                     return {
                                         id: item.id,
-                                        text: item.name
+                                        text: item.name,
+                                        area: item
                                     };
                                 })
                             };
@@ -801,6 +803,12 @@
                         cache: true
                     },
                     placeholder: 'Ketikan nama kecamatan/kota/kabupaten/provinsi',
+                });
+
+                $('.area_id').on('select2:select', function(event) {
+                    if (event.params?.data?.area) {
+                        $(this).closest('form').find('[name="area_data"]').val(JSON.stringify(event.params.data.area));
+                    }
                 });
             </script>
         @endpush

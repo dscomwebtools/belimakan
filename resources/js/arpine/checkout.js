@@ -110,7 +110,7 @@ export default {
         return "";
     },
 
-    courierListReguler: [],
+    courierListRegular: [],
     courierListInstant: [],
     groupedCourierListRegular: [],
     groupedCourierListInstant: [],
@@ -124,8 +124,8 @@ export default {
     async setCourierList() {
         if (
             this.lastAddressId === this.addressSelected?.id &&
-            this.courierListRegular &&
-            (this.courierListInstant || !this.profileHasLocation)
+            this.courierListRegular.length > 0 &&
+            (this.courierListInstant.length > 0 || !this.profileHasLocation)
         ) {
             return;
         }
@@ -142,7 +142,7 @@ export default {
         try {
             const resOrigin = await fetch(`/origin-address`);
             dataOrigin = await resOrigin.json();
-            if (dataOrigin.data?.area_id) {
+            if (resOrigin.ok && dataOrigin.data?.area_id) {
                 originAreaId = dataOrigin.data.area_id;
             }
         } catch (err) {
@@ -154,12 +154,12 @@ export default {
             return {
                 name: item.product.name,
                 value: variant.price,
-                weight: +variant.weight,
+                weight: +(variant.weight || 500),
                 quantity: item.quantity,
                 sku: variant.sku,
-                length: +item.product.dimention.length,
-                width: +item.product.dimention.width,
-                height: +item.product.dimention.height,
+                length: +(item.product.dimention?.length || 15),
+                width: +(item.product.dimention?.width || 15),
+                height: +(item.product.dimention?.height || 10),
             };
         });
 
@@ -178,10 +178,10 @@ export default {
                 }
             });
             const resultRegular = await responseRegular.json();
-            if (resultRegular.success) {
+            this.regular_loading = false;
+            if (resultRegular.success && Array.isArray(resultRegular.pricing)) {
                 this.courierListRegular = resultRegular.pricing;
                 this.groupedCourierListRegular = this.groupByCourier(resultRegular.pricing);
-                this.regular_loading = false;
             }
         } catch (err) {
             this.regular_loading = false;

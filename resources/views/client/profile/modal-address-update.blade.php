@@ -37,14 +37,25 @@
         <div class="flex flex-col my-4">
             <x-input-label for="area_id" class="mb-2"
                 value="{{ __('Daerah (Kecamatan/Kota/Kabupaten/Provinsi)') }}" />
-            <select name="area_id" class="area_id" x-init="$watch('show', (value) => {
-                if (value) {
-                    let areaId = document.querySelector('form.update-form .area_id');
-                    let option = new Option(data.area_name, data.area_id, true, true);
-                    areaId.appendChild(option);
+            <select name="area_id" class="area_id area-update" x-init="$watch('show', (value) => {
+                if (value && data) {
+                    const form = $el.closest('form');
+                    const areaSelect = $(form).find('select.area-update');
+                    areaSelect.empty();
+                    if (data.area_id) {
+                        const option = new Option(data.area_name || data.area_id, data.area_id, true, true);
+                        areaSelect.append(option).trigger('change');
+                    }
+                    const areaDataInput = form.querySelector('[name=area_data]');
+                    if (areaDataInput) {
+                        areaDataInput.value = '';
+                    }
                 }
             })" required>
             </select>
+            <input type="hidden" name="area_data" value="{{ old('area_data') }}" />
+            <x-input-error :messages="$errors->address_update->get('area_id')" class="mt-2" />
+            <x-input-error :messages="$errors->address_update->get('area_data')" class="mt-2" />
         </div>
 
         <div class="mt-6">
@@ -70,8 +81,8 @@
                 <x-input-label for="latitude_update" value="{{ __('Latitude') }}" />
                 <x-text-input name="latitude_update" id="latitude_update" type="text" class="mt-1 block w-full"
                     placeholder="-6.200000"
-                    x-bind:value="`{{ old('latitude') }}`
-                    !== '' ? `{{ old('latitude') }}` : data?.latitude" />
+                    x-bind:value="`{{ old('latitude_update') }}`
+                    !== '' ? `{{ old('latitude_update') }}` : data?.latitude" />
                 <x-input-error :messages="$errors->address_update->get('latitude_update')" class="mt-2" />
             </div>
 
@@ -79,8 +90,8 @@
                 <x-input-label for="longitude_update" value="{{ __('Longitude') }}" />
                 <x-text-input name="longitude_update" id="longitude_update" type="text" class="mt-1 block w-full"
                     placeholder="106.816666"
-                    x-bind:value="`{{ old('longitude') }}`
-                    !== '' ? `{{ old('longitude') }}` : data?.longitude" />
+                    x-bind:value="`{{ old('longitude_update') }}`
+                    !== '' ? `{{ old('longitude_update') }}` : data?.longitude" />
                 <x-input-error :messages="$errors->address_update->get('longitude_update')" class="mt-2" />
             </div>
         </div>
@@ -99,6 +110,7 @@
                 required
                 x-bind:value="`{{ old('recipient') }}`
                 !== '' ? `{{ old('recipient') }}` : data?.recipient" />
+            <x-input-error :messages="$errors->address_update->get('recipient')" class="mt-2" />
         </div>
 
         <div class="mt-6">
@@ -107,6 +119,7 @@
                 required
                 x-bind:value="`{{ old('hp') }}`
                 !== '' ? `{{ old('hp') }}` : data?.hp" />
+            <x-input-error :messages="$errors->address_update->get('hp')" class="mt-2" />
         </div>
 
         <div class="mt-6 flex gap-2 items-center">

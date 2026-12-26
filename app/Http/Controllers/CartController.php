@@ -132,19 +132,34 @@ class CartController extends Controller
 
     function get_areas_single(Request $request)
     {
-        $queryParams = $request->query();
+        $input = trim((string) $request->query('input', ''));
+        if ($input === '') {
+            return response()->json(['success' => true, 'areas' => []]);
+        }
 
-        // Build the query string from the parameters
-        $queryString = http_build_query($queryParams);
+        try {
+            $response = Http::timeout(10)->withHeaders([
+                'authorization' => "{$this->key}",
+                'content-type' => 'application/json',
+            ])->get(rtrim($this->base ?: 'https://api.biteship.com', '/') . '/v1/maps/areas', [
+                'countries' => 'ID',
+                'type' => 'single',
+                'input' => $input,
+            ]);
 
-        $response = Http::withHeaders([
-            // 'authorization' => "{$this->key}",
-            "authorization" => "{$this->key}",
-            "content-type" => "application/json",
+            if (!$response->successful()) {
+                return response()->json(['success' => false, 'areas' => []], $response->status());
+            }
 
-        ])->get('https://api.biteship.com/v1/maps/areas?countries=ID&type=single&' . $queryString);
+            $data = $response->json();
+            if (!is_array($data) || !isset($data['areas']) || !is_array($data['areas'])) {
+                return response()->json(['success' => false, 'areas' => []]);
+            }
 
-        return response()->json($response->json());
+            return response()->json($data);
+        } catch (\Throwable $e) {
+            return response()->json(['success' => false, 'areas' => []], 500);
+        }
     }
 
     function cek_ongkir(Request $request)

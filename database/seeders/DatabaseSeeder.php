@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             CategoryLabelSeeder::class,
             CategorySeeder::class,
             AddressSeeder::class,
+            SettingAddressSeeder::class,
             HomepageContentSeeder::class,
             VariantSeeder::class,
             VariantValueSeeder::class,

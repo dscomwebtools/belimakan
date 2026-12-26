@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -153,57 +154,155 @@ class ProfileController extends Controller
         return response()->json(['imgPath' => Storage::url($path)]);
     }
 
+    private function validateAreaArray(mixed $area, string $expectedAreaId): ?array
+    {
+        if (!is_array($area) || ($area['id'] ?? null) !== $expectedAreaId) {
+            return null;
+        }
+
+        $areaFields = [
+            'name',
+            'administrative_division_level_1_name',
+            'administrative_division_level_2_name',
+            'administrative_division_level_3_name',
+        ];
+
+        foreach ($areaFields as $field) {
+            if (!isset($area[$field]) || !is_string($area[$field]) || trim($area[$field]) === '') {
+                return null;
+            }
+        }
+
+        $postalCode = $area['postal_code'] ?? null;
+        if (!(is_string($postalCode) || is_int($postalCode)) || trim((string) $postalCode) === '') {
+            return null;
+        }
+
+        $area['postal_code'] = (string) $postalCode;
+
+        return $area;
+    }
+
+    /**
+     * Resolve Biteship area metadata from posted Select2 JSON, existing record,
+     * or the supported Biteship single-area search endpoint (never /v1/maps/areas/{id},
+     * which returns 403 for API key auth).
+     */
+    private function resolveAreaData(string $areaId, ?string $areaDataJson = null, ?object $existingRecord = null): ?array
+    {
+        if (is_string($areaDataJson) && trim($areaDataJson) !== '') {
+            $decoded = json_decode($areaDataJson, true);
+            $validated = $this->validateAreaArray($decoded, $areaId);
+            if ($validated !== null) {
+                return $validated;
+            }
+        }
+
+        if ($existingRecord && ($existingRecord->area_id ?? null) === $areaId) {
+            $fromExisting = $this->validateAreaArray([
+                'id' => $existingRecord->area_id,
+                'name' => $existingRecord->area_name,
+                'administrative_division_level_1_name' => $existingRecord->province,
+                'administrative_division_level_2_name' => $existingRecord->city,
+                'administrative_division_level_3_name' => $existingRecord->district,
+                'postal_code' => $existingRecord->postal_code,
+            ], $areaId);
+
+            if ($fromExisting !== null) {
+                return $fromExisting;
+            }
+        }
+
+        $searchInput = preg_match('/IDZ(\d+)$/', $areaId, $matches) ? $matches[1] : $areaId;
+
+        try {
+            $response = Http::timeout(10)->withHeaders([
+                'authorization' => $this->key,
+                'content-type' => 'application/json',
+            ])->get(rtrim($this->base, '/') . '/v1/maps/areas', [
+                'countries' => 'ID',
+                'type' => 'single',
+                'input' => $searchInput,
+            ]);
+
+            if (!$response->successful()) {
+                Log::warning('Biteship area search failed while resolving address area.', [
+                    'status' => $response->status(),
+                    'area_id' => $areaId,
+                    'search_input' => $searchInput,
+                    'provider_message' => $response->body(),
+                ]);
+                return null;
+            }
+
+            foreach ($response->json('areas', []) as $candidate) {
+                $validated = $this->validateAreaArray($candidate, $areaId);
+                if ($validated !== null) {
+                    return $validated;
+                }
+            }
+
+            Log::warning('Biteship area search did not return a matching area_id.', [
+                'area_id' => $areaId,
+                'search_input' => $searchInput,
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Biteship area search exception while resolving address area.', [
+                'area_id' => $areaId,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        return null;
+    }
+
     function store_address(Request $request)
     {
-        $request->validateWithBag('address_store', [
+        $validated = $request->validateWithBag('address_store', [
             'name' => ['required', 'string'],
             'address' => ['required', 'string'],
             'noteForCurrier' => ['nullable', 'string'],
             'recipient' => ['required', 'string'],
             'area_id' => ['required', 'string'],
+            'area_data' => ['nullable', 'json'],
             'hp' => ['required', 'string', 'regex:/^(?:\+62|62|0)8[1-9][0-9]{6,9}$/'],
             'isMain' => ['nullable', 'string'],
-            'latitude'        => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude'       => ['nullable', 'numeric', 'between:-180,180'],
+            'latitude_store'  => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude_store' => ['nullable', 'numeric', 'between:-180,180'],
         ], [
             'hp.regex' => 'Format nomor HP tidak valid',
         ]);
 
-        $area = Http::withHeaders([
-            // 'authorization' => 'biteship_live.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiZHNjIiwidXNlcklkIjoiNjZjN2VlYTc5ZWE1NWYwMDEyZDcyYzIzIiwiaWF0IjoxNzI0NDcxMTYxfQ.J892b7nG4MRPAsHVv7Hz2AqGg-Nsaw1Eof2wAZX9w4w',
-            'authorization' => $this->key,
-            'content-type' => 'application/json',
+        $area = $this->resolveAreaData($validated['area_id'], $validated['area_data'] ?? null);
 
-        ])->get($this->base . '/v1/maps/areas/' . $request->area_id)->json();
-
-        if (!$area['success']) {
-            return redirect()->back()->withErrors(['message' => 'Gagal fetching data area!'])->withInput();
+        if ($area === null) {
+            return redirect()->back()
+                ->withErrors(['area_id' => 'Daerah tidak valid atau gagal mengambil data daerah. Silakan pilih ulang.'], 'address_store')
+                ->withInput();
         }
-
-        $area = $area['areas'][0];
 
         $user_id = auth()->user()->id;
 
         $address = new Address();
-        $address->name = $request->name;
-        $address->address = $request->address;
-        $address->noteForCurrier = $request->noteForCurrier;
-        $address->recipient = $request->recipient;
-        $address->hp = $request->hp;
-        $address->latitude = $request->latitude_update ?? $request->latitude_store;
-        $address->longitude = $request->longitude_update ?? $request->longitude_store;
-        $address->isMain = $request->isMain ?? false;
+        $address->name = $validated['name'];
+        $address->address = $validated['address'];
+        $address->noteForCurrier = $validated['noteForCurrier'] ?? null;
+        $address->recipient = $validated['recipient'];
+        $address->hp = $validated['hp'];
+        $address->latitude = $validated['latitude_store'] ?? $request->latitude_update ?? null;
+        $address->longitude = $validated['longitude_store'] ?? $request->longitude_update ?? null;
+        $address->isMain = $request->boolean('isMain');
         $address->user_id = $user_id;
-        $address->area_id = $area["id"];
-        $address->area_name = $area["name"];
-        $address->province = $area["administrative_division_level_1_name"];
-        $address->city = $area["administrative_division_level_2_name"];
-        $address->district = $area["administrative_division_level_3_name"];
-        $address->postal_code = $area["postal_code"];
+        $address->area_id = $validated['area_id'];
+        $address->area_name = $area['name'];
+        $address->province = $area['administrative_division_level_1_name'];
+        $address->city = $area['administrative_division_level_2_name'];
+        $address->district = $area['administrative_division_level_3_name'];
+        $address->postal_code = $area['postal_code'];
 
         DB::transaction(function () use ($address, $request, $user_id) {
             // JADIKAN ALAMAT YANG LAIN BUKAN UTAMA JIKA DATA YANG BARU INI DIBAUT MENJADI UTAMA
-            if ($request->isMain) {
+            if ($request->boolean('isMain')) {
                 Address::where('user_id', $user_id)->update(['isMain' => false]);
             }
 
@@ -215,53 +314,50 @@ class ProfileController extends Controller
 
     function update_address(Request $request, Address $address)
     {
-        $request->validateWithBag('address_update', [
+        $validated = $request->validateWithBag('address_update', [
             'name'            => ['required', 'string'],
             'address'         => ['required', 'string'],
             'noteForCurrier'  => ['nullable', 'string'],
             'recipient'       => ['required', 'string'],
+            'area_id'         => ['required', 'string'],
+            'area_data'       => ['nullable', 'json'],
             'hp'              => ['required', 'string', 'regex:/^(?:\+62|62|0)8[1-9][0-9]{6,9}$/'],
             'isMain'          => ['nullable', 'string'],
-            'latitude'        => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude'       => ['nullable', 'numeric', 'between:-180,180'],
+            'latitude_update' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude_update'=> ['nullable', 'numeric', 'between:-180,180'],
         ], [
             'hp.regex' => 'Format nomor HP tidak valid',
         ]);
 
-        $area = Http::withHeaders([
-            // 'authorization' => 'biteship_live.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiZHNjIiwidXNlcklkIjoiNjZjN2VlYTc5ZWE1NWYwMDEyZDcyYzIzIiwiaWF0IjoxNzI0NDcxMTYxfQ.J892b7nG4MRPAsHVv7Hz2AqGg-Nsaw1Eof2wAZX9w4w',
-            'authorization' => $this->key,
-            'content-type' => 'application/json',
+        $area = $this->resolveAreaData($validated['area_id'], $validated['area_data'] ?? null, $address);
 
-        ])->get($this->base . '/v1/maps/areas/' . $request->area_id)->json();
-
-        if (!$area['success']) {
-            return redirect()->back()->withErrors(['message' => 'Gagal fetching data area!'])->withInput();
+        if ($area === null) {
+            return redirect()->back()
+                ->withErrors(['area_id' => 'Daerah tidak valid atau gagal mengambil data daerah. Silakan pilih ulang.'], 'address_update')
+                ->withInput();
         }
 
-        $area = $area['areas'][0];
-
-        $address->name = $request->name;
-        $address->address = $request->address;
-        $address->noteForCurrier = $request->noteForCurrier;
-        $address->recipient = $request->recipient;
-        $address->hp = $request->hp;
-        $address->latitude = $request->latitude_update ?? $request->latitude_store;
-        $address->longitude = $request->longitude_update ?? $request->longitude_store;
-        $address->area_id = $area["id"];
-        $address->area_name = $area["name"];
-        $address->province = $area["administrative_division_level_1_name"];
-        $address->city = $area["administrative_division_level_2_name"];
-        $address->district = $area["administrative_division_level_3_name"];
-        $address->postal_code = $area["postal_code"];
+        $address->name = $validated['name'];
+        $address->address = $validated['address'];
+        $address->noteForCurrier = $validated['noteForCurrier'] ?? null;
+        $address->recipient = $validated['recipient'];
+        $address->hp = $validated['hp'];
+        $address->latitude = $validated['latitude_update'] ?? $request->latitude_store ?? null;
+        $address->longitude = $validated['longitude_update'] ?? $request->longitude_store ?? null;
+        $address->area_id = $area['id'];
+        $address->area_name = $area['name'];
+        $address->province = $area['administrative_division_level_1_name'];
+        $address->city = $area['administrative_division_level_2_name'];
+        $address->district = $area['administrative_division_level_3_name'];
+        $address->postal_code = $area['postal_code'];
 
         if ($request->has('isMain')) {
-            $address->isMain = $request->isMain ? true : false;
+            $address->isMain = $request->boolean('isMain');
         }
 
         DB::transaction(function () use ($address, $request) {
             // JADIKAN ALAMAT YANG LAIN BUKAN UTAMA JIKA ALAMAT INI DIBAUT MENJADI UTAMA
-            if ($request->isMain) {
+            if ($request->boolean('isMain')) {
                 Address::where('user_id', $address->user_id)->update(['isMain' => false]);
             }
 
@@ -297,39 +393,35 @@ class ProfileController extends Controller
 
     function update_address_admin(Request $request)
     {
-        $request->validateWithBag('address_update', [
+        $validated = $request->validateWithBag('address_update', [
             'name'       => ['required', 'string'],
             'address'    => ['required', 'string'],
             'hp'         => ['required', 'string', 'regex:/^(?:\+62|62|0)8[1-9][0-9]{6,9}$/'],
             'latitude'   => ['nullable', 'numeric', 'between:-90,90'],
             'longitude'  => ['nullable', 'numeric', 'between:-180,180'],
             'area_id'    => ['required', 'string'],
+            'area_data'  => ['nullable', 'json'],
         ], [
             'hp.regex' => 'Format nomor HP tidak valid',
         ]);
 
-        // 🔹 Ambil data area dari Biteship API
-        $area = Http::withHeaders([
-            'authorization' => $this->key,
-            'content-type'  => 'application/json',
-        ])->get($this->base . '/v1/maps/areas/' . $request->area_id)->json();
+        $address = SettingAddress::first() ?? new SettingAddress();
+        $area = $this->resolveAreaData($validated['area_id'], $validated['area_data'] ?? null, $address->exists ? $address : null);
 
-        if (empty($area['success']) || !$area['success']) {
-            return back()->withErrors(['message' => 'Gagal fetching data area!'])->withInput();
+        if ($area === null) {
+            return back()
+                ->withErrors(['area_id' => 'Daerah tidak valid atau gagal mengambil data daerah. Silakan pilih ulang.'], 'address_update')
+                ->withInput();
         }
-
-        $area = $area['areas'][0];
-
-        $address = SettingAddress::first();
 
         // 🔹 Update field yang diperlukan saja
         $address->fill([
-            'name'        => $request->name,
-            'address'     => $request->address,
-            'hp'          => $request->hp,
+            'name'        => $validated['name'],
+            'address'     => $validated['address'],
+            'hp'          => $validated['hp'],
             'email'       => "dscomputerwebtools@gmail.com",
-            'latitude'    => $request->latitude ?? "",
-            'longitude'   => $request->longitude ?? "",
+            'latitude'    => $validated['latitude'] ?? "",
+            'longitude'   => $validated['longitude'] ?? "",
             'area_id'     => $area["id"],
             'area_name'   => $area["name"],
             'province'    => $area["administrative_division_level_1_name"],
