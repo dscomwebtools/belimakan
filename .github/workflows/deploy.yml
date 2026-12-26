@@ -68,6 +68,11 @@ jobs:
             echo "[Deploy] Run database migrations..."
             php artisan migrate --force
 
+            echo "[Deploy] Ensure required seed data..."
+            php artisan db:seed --class=SettingAddressSeeder --force
+            php artisan db:seed --class=DeliveryStateSeeder --force
+            php artisan db:seed --class=DimentionSeeder --force
+
             echo "[Deploy] Build frontend assets..."
             npm install
             npm run build

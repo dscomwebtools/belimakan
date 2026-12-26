@@ -188,7 +188,12 @@ export default {
             console.error("Error fetch regular couriers:", err);
         }
 
-        if (this.destination_latitude && this.destination_longitude) {
+        if (
+            this.destination_latitude &&
+            this.destination_longitude &&
+            dataOrigin?.data?.latitude &&
+            dataOrigin?.data?.longitude
+        ) {
             try {
                 const responseInstant = await fetch(`/cek-ongkir`, {
                     method: 'POST',

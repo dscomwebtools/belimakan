@@ -205,7 +205,7 @@ class CartController extends Controller
     {
         $origin = SettingAddress::first();
 
-        if (!$origin || !$origin->latitude || !$origin->longitude) {
+        if (!$origin || (!$origin->area_id && (!$origin->latitude || !$origin->longitude))) {
             return response()->json([
                 'success' => false,
                 'message' => 'Origin address belum diatur'
